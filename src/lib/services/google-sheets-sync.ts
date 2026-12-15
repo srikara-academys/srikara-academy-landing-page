@@ -85,11 +85,11 @@ export function normalizeMediaUrl(rawUrl: unknown, fallback = ""): string {
 
   const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/i);
   if (fileMatch?.[1]) {
-    return `https://lh3.googleusercontent.com/d/${fileMatch[1]}`;
+    return `https://drive.google.com/thumbnail?id=${fileMatch[1]}&sz=w1600`;
   }
-  const idMatch = url.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([^&#]+)/i);
+  const idMatch = url.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?(?:[^#]*&)?id=([^&#]+)/i);
   if (idMatch?.[1]) {
-    return `https://lh3.googleusercontent.com/d/${idMatch[1]}`;
+    return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w1600`;
   }
   return url;
 }
