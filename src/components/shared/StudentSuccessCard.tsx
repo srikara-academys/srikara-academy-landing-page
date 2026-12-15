@@ -74,6 +74,7 @@ export function StudentSuccessCard({ story }: { story: SuccessStory }) {
                 src={story.image}
                 alt={story.studentName}
                 fill
+                unoptimized={story.image.startsWith("http")}
                 sizes="80px"
                 className="object-cover"
               />

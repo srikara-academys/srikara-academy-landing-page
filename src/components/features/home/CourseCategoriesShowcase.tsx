@@ -225,6 +225,7 @@ export function CourseCategoriesShowcase({
                         src={card.image}
                         alt={card.title}
                         fill
+                        unoptimized={card.image.startsWith("http")}
                         sizes="(max-width: 768px) 100vw, 33vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />

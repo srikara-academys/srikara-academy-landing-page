@@ -358,6 +358,7 @@ export function BookDemoLandingClient({
                         src={course.image}
                         alt={course.title}
                         fill
+                        unoptimized={course.image.startsWith("http")}
                         sizes="(max-width: 768px) 100vw, 25vw"
                         className="object-cover"
                       />

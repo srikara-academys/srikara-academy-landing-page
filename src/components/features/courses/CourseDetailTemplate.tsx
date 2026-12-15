@@ -185,6 +185,7 @@ export function CourseDetailTemplate({
                     alt={course.title}
                     fill
                     priority
+                    unoptimized={course.image.startsWith("http")}
                     sizes="(max-width: 1024px) 100vw, 42vw"
                     className="object-cover"
                   />
@@ -770,6 +771,7 @@ export function CourseDetailTemplate({
                         src={rc.image}
                         alt={rc.title}
                         fill
+                        unoptimized={rc.image.startsWith("http")}
                         sizes="(max-width: 768px) 100vw, 33vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />

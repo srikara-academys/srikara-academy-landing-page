@@ -356,6 +356,7 @@ export function HeroSection({
                             src={activeStory.image}
                             alt={activeStory.name}
                             fill
+                            unoptimized={activeStory.image.startsWith("http")}
                             sizes="36px"
                             className="object-cover"
                           />

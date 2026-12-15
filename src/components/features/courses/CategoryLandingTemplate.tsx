@@ -68,6 +68,7 @@ export function CategoryLandingTemplate({
                     alt={category.name}
                     fill
                     priority
+                    unoptimized={category.image.startsWith("http")}
                     sizes="(max-width: 1024px) 100vw, 40vw"
                     className="object-cover"
                   />

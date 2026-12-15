@@ -136,6 +136,7 @@ export default async function BlogDetailPage({
                 alt={post.title}
                 fill
                 priority
+                unoptimized={post.image.startsWith("http")}
                 sizes="(max-width: 1024px) 100vw, 896px"
                 className="object-cover"
               />

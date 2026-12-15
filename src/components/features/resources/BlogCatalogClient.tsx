@@ -57,6 +57,7 @@ export function BlogCatalogClient({ posts }: { posts: BlogPost[] }) {
                   alt={featured.title}
                   fill
                   priority
+                  unoptimized={featured.image.startsWith("http")}
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
                 />
