@@ -34,6 +34,11 @@ export interface CourseCategory {
   slug: string;
   name: string;
   shortName: string;
+  subtitle?: string;
+  badge?: string;
+  duration?: string;
+  tags?: string[];
+  highlights?: string[];
   description: string;
   heroSummary: string;
   image: string;
@@ -110,6 +115,17 @@ export interface Testimonial {
   courseName: string;
   quote: string;
   roleOrNote?: string;
+  published: boolean;
+  sortOrder: number;
+}
+
+export interface VideoStory {
+  id: string;
+  name: string;
+  role: string;
+  track: string;
+  videoSrc: string;
+  quote: string;
   published: boolean;
   sortOrder: number;
 }
@@ -207,9 +223,12 @@ export interface AdminSessionUser {
 export interface AcademyDatabase {
   categories: CourseCategory[];
   courses: Course[];
+  newCourses?: Course[];
+  starterCourses?: Course[];
   blogs: BlogPost[];
   testimonials: Testimonial[];
   successStories: SuccessStory[];
+  videoStories: VideoStory[];
   siteContent: SiteContentItem[];
   mediaAssets: MediaAssetItem[];
   seoMeta: SeoMetaItem[];

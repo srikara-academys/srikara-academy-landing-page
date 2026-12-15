@@ -2,7 +2,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
+import { MongoClient, type Db } from "mongodb";
 import { INITIAL_DATABASE } from "@/data/seed";
+import {
+  DEFAULT_GOOGLE_SHEET_ID,
+  fetchSheetSyncPayload,
+  normalizeSheetSyncPayload,
+  type SheetSyncPayload,
+} from "@/lib/services/google-sheets-sync";
 import type {
   AcademyDatabase,
   BlogPost,
@@ -15,6 +22,7 @@ import type {
   SiteContentItem,
   SuccessStory,
   Testimonial,
+  VideoStory,
 } from "@/types";
 
 const DATA_DIR = process.env.VERCEL
@@ -22,14 +30,53 @@ const DATA_DIR = process.env.VERCEL
   : path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DATA_DIR, "srikara-db.json");
 
+const MONGO_CACHE_TTL_MS = 5_000;
+const SHEET_PULL_SUCCESS_TTL_MS = 60_000;
+const SHEET_PULL_RETRY_TTL_MS = 5 * 60_000;
+
 const globalForDb = globalThis as unknown as {
   __srikaraMemoryDb?: AcademyDatabase;
+  __srikaraDbLoadedAt?: number;
+  __srikaraMongoClient?: MongoClient;
+  __srikaraSheetAttemptedAt?: number;
+  __srikaraSheetLastSuccessAt?: number;
+  __srikaraSheetPullPromise?: Promise<void> | null;
 };
 
-function ensureDbFile(): AcademyDatabase {
-  if (globalForDb.__srikaraMemoryDb) {
-    return globalForDb.__srikaraMemoryDb;
+export function getAcademyStorageMode(): "mongodb" | "local-json" {
+  return process.env.MONGODB_URI ? "mongodb" : "local-json";
+}
+
+function hydrateDatabase(parsed?: Partial<AcademyDatabase> | null): AcademyDatabase {
+  return {
+    categories: parsed?.categories ?? INITIAL_DATABASE.categories,
+    courses: parsed?.courses ?? INITIAL_DATABASE.courses,
+    newCourses: parsed?.newCourses,
+    starterCourses: parsed?.starterCourses,
+    blogs: parsed?.blogs ?? INITIAL_DATABASE.blogs,
+    testimonials: parsed?.testimonials ?? INITIAL_DATABASE.testimonials,
+    successStories: parsed?.successStories ?? INITIAL_DATABASE.successStories,
+    videoStories: parsed?.videoStories ?? INITIAL_DATABASE.videoStories,
+    siteContent: parsed?.siteContent ?? INITIAL_DATABASE.siteContent,
+    mediaAssets: parsed?.mediaAssets ?? INITIAL_DATABASE.mediaAssets,
+    seoMeta: parsed?.seoMeta ?? INITIAL_DATABASE.seoMeta,
+    enquiries: parsed?.enquiries ?? INITIAL_DATABASE.enquiries,
+    adminUsers: parsed?.adminUsers ?? INITIAL_DATABASE.adminUsers,
+  };
+}
+
+async function getMongoDb(): Promise<Db | null> {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) return null;
+  if (!globalForDb.__srikaraMongoClient) {
+    globalForDb.__srikaraMongoClient = new MongoClient(uri);
+    await globalForDb.__srikaraMongoClient.connect();
   }
+  const dbName = process.env.MONGODB_DB_NAME || "srikara_academy";
+  return globalForDb.__srikaraMongoClient.db(dbName);
+}
+
+function readLocalFileDb(): AcademyDatabase {
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -37,34 +84,17 @@ function ensureDbFile(): AcademyDatabase {
     if (!fs.existsSync(DB_FILE)) {
       const seed = structuredClone(INITIAL_DATABASE);
       fs.writeFileSync(DB_FILE, JSON.stringify(seed, null, 2), "utf8");
-      globalForDb.__srikaraMemoryDb = seed;
       return seed;
     }
     const raw = fs.readFileSync(DB_FILE, "utf8");
     const parsed = JSON.parse(raw) as Partial<AcademyDatabase>;
-    const hydrated: AcademyDatabase = {
-      categories: parsed.categories ?? INITIAL_DATABASE.categories,
-      courses: parsed.courses ?? INITIAL_DATABASE.courses,
-      blogs: parsed.blogs ?? INITIAL_DATABASE.blogs,
-      testimonials: parsed.testimonials ?? INITIAL_DATABASE.testimonials,
-      successStories: parsed.successStories ?? INITIAL_DATABASE.successStories,
-      siteContent: parsed.siteContent ?? INITIAL_DATABASE.siteContent,
-      mediaAssets: parsed.mediaAssets ?? INITIAL_DATABASE.mediaAssets,
-      seoMeta: parsed.seoMeta ?? INITIAL_DATABASE.seoMeta,
-      enquiries: parsed.enquiries ?? INITIAL_DATABASE.enquiries,
-      adminUsers: parsed.adminUsers ?? INITIAL_DATABASE.adminUsers,
-    };
-    globalForDb.__srikaraMemoryDb = hydrated;
-    return hydrated;
+    return hydrateDatabase(parsed);
   } catch {
-    const seed = structuredClone(INITIAL_DATABASE);
-    globalForDb.__srikaraMemoryDb = seed;
-    return seed;
+    return structuredClone(INITIAL_DATABASE);
   }
 }
 
-function writeDbFile(db: AcademyDatabase): void {
-  globalForDb.__srikaraMemoryDb = db;
+function writeLocalFileDb(db: AcademyDatabase): void {
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -77,8 +107,158 @@ function writeDbFile(db: AcademyDatabase): void {
   }
 }
 
+async function persistDatabase(db: AcademyDatabase): Promise<void> {
+  globalForDb.__srikaraMemoryDb = db;
+  globalForDb.__srikaraDbLoadedAt = Date.now();
+  writeLocalFileDb(db);
+
+  try {
+    const mongo = await getMongoDb();
+    if (mongo) {
+      await mongo
+        .collection<{ _id: string } & AcademyDatabase>("academy_state")
+        .updateOne(
+          { _id: "main" },
+          { $set: { ...db } },
+          { upsert: true }
+        );
+    }
+  } catch {
+    // Keep local/memory fallback if MongoDB is temporarily unavailable
+  }
+}
+
+async function maybeAutoPullFromSheet(currentDb: AcademyDatabase): Promise<void> {
+  if (process.env.GOOGLE_SHEET_AUTO_PULL === "false") return;
+  const sheetId = process.env.GOOGLE_SHEET_ID || DEFAULT_GOOGLE_SHEET_ID;
+  if (!sheetId) return;
+
+  const now = Date.now();
+  const ttl = globalForDb.__srikaraSheetLastSuccessAt
+    ? SHEET_PULL_SUCCESS_TTL_MS
+    : SHEET_PULL_RETRY_TTL_MS;
+
+  if (
+    globalForDb.__srikaraSheetAttemptedAt &&
+    now - globalForDb.__srikaraSheetAttemptedAt < ttl
+  ) {
+    return;
+  }
+
+  if (globalForDb.__srikaraSheetPullPromise) {
+    await globalForDb.__srikaraSheetPullPromise;
+    return;
+  }
+
+  globalForDb.__srikaraSheetAttemptedAt = now;
+  globalForDb.__srikaraSheetPullPromise = (async () => {
+    try {
+      const payload = await fetchSheetSyncPayload(sheetId, 2500);
+      if (!payload) return;
+      const updates = normalizeSheetSyncPayload(payload, currentDb);
+      if (Object.keys(updates).length > 0) {
+        const merged: AcademyDatabase = { ...currentDb, ...updates };
+        await persistDatabase(merged);
+        globalForDb.__srikaraSheetLastSuccessAt = Date.now();
+      }
+    } finally {
+      globalForDb.__srikaraSheetPullPromise = null;
+    }
+  })();
+
+  await globalForDb.__srikaraSheetPullPromise;
+}
+
 export async function readDatabase(): Promise<AcademyDatabase> {
-  return ensureDbFile();
+  const now = Date.now();
+  const hasFreshMongoCache =
+    Boolean(process.env.MONGODB_URI) &&
+    Boolean(globalForDb.__srikaraMemoryDb) &&
+    Boolean(globalForDb.__srikaraDbLoadedAt) &&
+    now - (globalForDb.__srikaraDbLoadedAt ?? 0) < MONGO_CACHE_TTL_MS;
+
+  if (hasFreshMongoCache && globalForDb.__srikaraMemoryDb) {
+    globalForDb.__srikaraMemoryDb = hydrateDatabase(globalForDb.__srikaraMemoryDb);
+    return globalForDb.__srikaraMemoryDb;
+  }
+
+  if (process.env.MONGODB_URI) {
+    try {
+      const mongo = await getMongoDb();
+      if (mongo) {
+        const doc = await mongo
+          .collection<{ _id: string } & Partial<AcademyDatabase>>("academy_state")
+          .findOne({ _id: "main" });
+
+        if (doc) {
+          const hydrated = hydrateDatabase(doc);
+          globalForDb.__srikaraMemoryDb = hydrated;
+          globalForDb.__srikaraDbLoadedAt = now;
+          return hydrated;
+        }
+
+        const initial = readLocalFileDb();
+        await mongo
+          .collection<{ _id: string } & AcademyDatabase>("academy_state")
+          .updateOne({ _id: "main" }, { $set: { ...initial } }, { upsert: true });
+        globalForDb.__srikaraMemoryDb = initial;
+        globalForDb.__srikaraDbLoadedAt = now;
+        return initial;
+      }
+    } catch {
+      // Fall through to local/memory db
+    }
+  }
+
+  if (!globalForDb.__srikaraMemoryDb) {
+    globalForDb.__srikaraMemoryDb = readLocalFileDb();
+    globalForDb.__srikaraDbLoadedAt = now;
+  } else {
+    globalForDb.__srikaraMemoryDb = hydrateDatabase(globalForDb.__srikaraMemoryDb);
+  }
+
+  await maybeAutoPullFromSheet(globalForDb.__srikaraMemoryDb);
+  return globalForDb.__srikaraMemoryDb;
+}
+
+export async function applySheetSync(rawPayload: SheetSyncPayload): Promise<{
+  counts: {
+    courses: number;
+    newCourses: number;
+    starterCourses: number;
+    categories: number;
+    blogs: number;
+    successStories: number;
+    videoStories: number;
+    testimonials: number;
+    sectionTitles: number;
+  };
+}> {
+  const currentDb = await readDatabase();
+  const updates = normalizeSheetSyncPayload(rawPayload, currentDb);
+  const nextDb: AcademyDatabase = {
+    ...currentDb,
+    ...updates,
+  };
+  await persistDatabase(nextDb);
+  globalForDb.__srikaraSheetAttemptedAt = Date.now();
+  globalForDb.__srikaraSheetLastSuccessAt = Date.now();
+
+  return {
+    counts: {
+      courses: updates.courses?.length ?? 0,
+      newCourses: updates.newCourses?.length ?? 0,
+      starterCourses: updates.starterCourses?.length ?? 0,
+      categories: updates.categories?.length ?? 0,
+      blogs: updates.blogs?.length ?? 0,
+      successStories: updates.successStories?.length ?? 0,
+      videoStories: updates.videoStories?.length ?? 0,
+      testimonials: updates.testimonials?.length ?? 0,
+      sectionTitles: Array.isArray(rawPayload.sectionTitles)
+        ? rawPayload.sectionTitles.length
+        : 0,
+    },
+  };
 }
 
 export async function getCategories(): Promise<CourseCategory[]> {
@@ -112,9 +292,30 @@ export async function getCourses(options?: {
   return list;
 }
 
+export async function getNewCourses(): Promise<Course[] | undefined> {
+  const db = await readDatabase();
+  if (!db.newCourses) return undefined;
+  return [...db.newCourses]
+    .filter((c) => c.published)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+export async function getStarterCourses(): Promise<Course[] | undefined> {
+  const db = await readDatabase();
+  if (!db.starterCourses) return undefined;
+  return [...db.starterCourses]
+    .filter((c) => c.published)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
   const db = await readDatabase();
-  return db.courses.find((c) => c.slug === slug) ?? null;
+  return (
+    db.courses.find((c) => c.slug === slug) ??
+    db.newCourses?.find((c) => c.slug === slug) ??
+    db.starterCourses?.find((c) => c.slug === slug) ??
+    null
+  );
 }
 
 export async function upsertCourse(
@@ -156,7 +357,7 @@ export async function upsertCourse(
   } else {
     db.courses.push(courseRecord);
   }
-  writeDbFile(db);
+  await persistDatabase(db);
   return courseRecord;
 }
 
@@ -165,7 +366,7 @@ export async function deleteCourse(id: string): Promise<boolean> {
   const before = db.courses.length;
   db.courses = db.courses.filter((c) => c.id !== id);
   if (db.courses.length === before) return false;
-  writeDbFile(db);
+  await persistDatabase(db);
   return true;
 }
 
@@ -188,7 +389,7 @@ export async function upsertCategory(
   } else {
     db.categories.push(record);
   }
-  writeDbFile(db);
+  await persistDatabase(db);
   return record;
 }
 
@@ -235,7 +436,7 @@ export async function upsertBlog(
   } else {
     db.blogs.unshift(record);
   }
-  writeDbFile(db);
+  await persistDatabase(db);
   return record;
 }
 
@@ -244,7 +445,7 @@ export async function deleteBlog(id: string): Promise<boolean> {
   const before = db.blogs.length;
   db.blogs = db.blogs.filter((b) => b.id !== id);
   if (db.blogs.length === before) return false;
-  writeDbFile(db);
+  await persistDatabase(db);
   return true;
 }
 
@@ -277,7 +478,7 @@ export async function upsertTestimonial(
   } else {
     db.testimonials.push(record);
   }
-  writeDbFile(db);
+  await persistDatabase(db);
   return record;
 }
 
@@ -286,7 +487,7 @@ export async function deleteTestimonial(id: string): Promise<boolean> {
   const before = db.testimonials.length;
   db.testimonials = db.testimonials.filter((t) => t.id !== id);
   if (db.testimonials.length === before) return false;
-  writeDbFile(db);
+  await persistDatabase(db);
   return true;
 }
 
@@ -297,6 +498,17 @@ export async function getSuccessStories(
   const list = publishedOnly
     ? db.successStories.filter((s) => s.published)
     : [...db.successStories];
+  return list.sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+export async function getVideoStories(
+  publishedOnly = true
+): Promise<VideoStory[]> {
+  const db = await readDatabase();
+  const source = db.videoStories ?? INITIAL_DATABASE.videoStories;
+  const list = publishedOnly
+    ? source.filter((v) => v.published)
+    : [...source];
   return list.sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
@@ -319,7 +531,7 @@ export async function upsertSuccessStory(
   } else {
     db.successStories.push(record);
   }
-  writeDbFile(db);
+  await persistDatabase(db);
   return record;
 }
 
@@ -328,7 +540,7 @@ export async function deleteSuccessStory(id: string): Promise<boolean> {
   const before = db.successStories.length;
   db.successStories = db.successStories.filter((s) => s.id !== id);
   if (db.successStories.length === before) return false;
-  writeDbFile(db);
+  await persistDatabase(db);
   return true;
 }
 
@@ -358,7 +570,7 @@ export async function updateSiteContentItem(
     value,
     updatedAt: new Date().toISOString().slice(0, 10),
   };
-  writeDbFile(db);
+  await persistDatabase(db);
   return db.siteContent[idx];
 }
 
@@ -376,7 +588,7 @@ export async function addMediaAsset(
     id: `med-${crypto.randomUUID().slice(0, 8)}`,
   };
   db.mediaAssets.unshift(record);
-  writeDbFile(db);
+  await persistDatabase(db);
   return record;
 }
 
@@ -402,7 +614,7 @@ export async function upsertSeoMeta(
   } else {
     db.seoMeta.push(record);
   }
-  writeDbFile(db);
+  await persistDatabase(db);
   return record;
 }
 
@@ -444,7 +656,7 @@ export async function createEnquiry(
     updatedAt: now,
   };
   db.enquiries.unshift(record);
-  writeDbFile(db);
+  await persistDatabase(db);
   return record;
 }
 
@@ -482,7 +694,7 @@ export async function rescheduleDemoBooking(
     status: "Demo Requested",
     updatedAt: new Date().toISOString(),
   };
-  writeDbFile(db);
+  await persistDatabase(db);
   return db.enquiries[idx];
 }
 
@@ -508,7 +720,7 @@ export async function updateEnquiryStatus(
     assignedTo: assignedTo !== undefined ? assignedTo : current.assignedTo,
     updatedAt: new Date().toISOString(),
   };
-  writeDbFile(db);
+  await persistDatabase(db);
   return db.enquiries[idx];
 }
 

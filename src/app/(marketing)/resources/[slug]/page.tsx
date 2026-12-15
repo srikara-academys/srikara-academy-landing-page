@@ -31,7 +31,7 @@ export async function generateMetadata({
     title: post.seoTitle || post.title,
     description: post.seoDesc || post.excerpt,
     path: `/resources/${post.slug}`,
-    image: post.image,
+    image: post.image || undefined,
   });
 }
 
@@ -129,16 +129,18 @@ export default async function BlogDetailPage({
         </header>
 
         <div className="container-page max-w-4xl py-10 md:py-12">
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#E5E5E5] mb-8">
-            <Image
-              src={post.image}
-              alt={post.title}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 896px"
-              className="object-cover"
-            />
-          </div>
+          {post.image ? (
+            <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[#E5E5E5] mb-8">
+              <Image
+                src={post.image}
+                alt={post.title}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 896px"
+                className="object-cover"
+              />
+            </div>
+          ) : null}
 
           <div className="prose-like max-w-none">
             {renderFormattedBlocks(post.content)}

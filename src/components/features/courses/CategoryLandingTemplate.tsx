@@ -60,18 +60,20 @@ export function CategoryLandingTemplate({
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/15 shadow-xl">
-                <Image
-                  src={category.image}
-                  alt={category.name}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover"
-                />
+            {category.image ? (
+              <div className="lg:col-span-5">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/15 shadow-xl">
+                  <Image
+                    src={category.image}
+                    alt={category.name}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="object-cover"
+                  />
+                </div>
               </div>
-            </div>
+            ) : null}
           </div>
         </div>
       </section>

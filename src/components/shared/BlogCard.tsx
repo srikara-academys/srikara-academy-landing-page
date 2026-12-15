@@ -10,15 +10,23 @@ export function BlogCard({ post }: { post: BlogPost }) {
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white shadow-[0_2px_12px_-2px_rgba(17,17,17,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_-8px_rgba(17,17,17,0.12)]">
       <Link
         href={`/resources/${post.slug}`}
-        className="relative aspect-[16/10] w-full overflow-hidden bg-[#F5F5F5]"
+        className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-[#1C1C22] via-[#141418] to-[#2B0A0D]"
       >
-        <Image
-          src={post.image}
-          alt={post.title}
-          fill
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
-        />
+        {post.image ? (
+          <Image
+            src={post.image}
+            alt={post.title}
+            fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center px-5 text-center">
+            <span className="text-xs font-semibold text-white/75 line-clamp-2">
+              {post.title}
+            </span>
+          </div>
+        )}
       </Link>
 
       <div className="flex flex-1 flex-col justify-between p-5">

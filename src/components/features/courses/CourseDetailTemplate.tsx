@@ -178,15 +178,23 @@ export function CourseDetailTemplate({
 
             {/* Right Course Banner Visual */}
             <div className="lg:col-span-5">
-              <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/15 bg-[#141418] shadow-2xl">
-                <Image
-                  src={course.image}
-                  alt={course.title}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 42vw"
-                  className="object-cover"
-                />
+              <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1C1C22] via-[#141418] to-[#2B0A0D] shadow-2xl">
+                {course.image ? (
+                  <Image
+                    src={course.image}
+                    alt={course.title}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 42vw"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center p-6 text-center">
+                    <span className="text-sm font-semibold text-white/75">
+                      {course.title}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -756,14 +764,22 @@ export function CourseDetailTemplate({
                   href={`/courses/${rc.slug}`}
                   className="group flex flex-col overflow-hidden rounded-xl border border-[#EAEAEA] bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#B5121B]/40 hover:shadow-md"
                 >
-                  <div className="relative aspect-video w-full overflow-hidden bg-[#141418]">
-                    <Image
-                      src={rc.image}
-                      alt={rc.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+                  <div className="relative aspect-video w-full overflow-hidden bg-gradient-to-br from-[#1C1C22] via-[#141418] to-[#2B0A0D]">
+                    {rc.image ? (
+                      <Image
+                        src={rc.image}
+                        alt={rc.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center px-4 text-center">
+                        <span className="text-xs font-semibold text-white/70 line-clamp-2">
+                          {rc.title}
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
                     <div>

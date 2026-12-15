@@ -25,7 +25,7 @@ export async function generateMetadata({
       title: `${category.name} Courses`,
       description: category.heroSummary,
       path: `/courses/${category.slug}`,
-      image: category.image,
+      image: category.image || undefined,
     });
   }
 
@@ -35,7 +35,7 @@ export async function generateMetadata({
       title: course.title,
       description: course.shortDescription,
       path: `/courses/${course.slug}`,
-      image: course.image,
+      image: course.image || undefined,
     });
   }
 

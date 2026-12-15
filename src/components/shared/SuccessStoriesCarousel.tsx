@@ -9,8 +9,12 @@ import type { SuccessStory } from "@/types";
 
 export function SuccessStoriesCarousel({
   stories,
+  title = "Student Success Stories",
+  subtitle = "Real learning experiences, verified career growth.",
 }: {
   stories: SuccessStory[];
+  title?: string;
+  subtitle?: string;
 }) {
   const [page, setPage] = React.useState(0);
   if (!stories.length) return null;
@@ -30,9 +34,9 @@ export function SuccessStoriesCarousel({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="gold-accent-line mb-3" />
-          <h2 className="heading-2 text-[#111111]">Student Success Stories</h2>
+          <h2 className="heading-2 text-[#111111]">{title}</h2>
           <p className="mt-2 max-w-2xl text-sm md:text-base text-[#666666]">
-            Real learning experiences, verified career growth.
+            {subtitle}
           </p>
         </div>
 

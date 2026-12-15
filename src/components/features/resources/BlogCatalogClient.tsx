@@ -50,15 +50,23 @@ export function BlogCatalogClient({ posts }: { posts: BlogPost[] }) {
       {featured && selectedCategory === "All" && !search && (
         <article className="overflow-hidden rounded-3xl border border-[#E5E5E5] bg-white shadow-sm">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            <div className="relative aspect-[16/10] lg:aspect-auto lg:col-span-6 min-h-[260px]">
-              <Image
-                src={featured.image}
-                alt={featured.title}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
+            <div className="relative aspect-[16/10] lg:aspect-auto lg:col-span-6 min-h-[260px] bg-gradient-to-br from-[#1C1C22] via-[#141418] to-[#2B0A0D]">
+              {featured.image ? (
+                <Image
+                  src={featured.image}
+                  alt={featured.title}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center p-6 text-center">
+                  <span className="text-sm font-semibold text-white/75">
+                    {featured.title}
+                  </span>
+                </div>
+              )}
             </div>
             <div className="lg:col-span-6 p-7 md:p-10 flex flex-col justify-between space-y-5">
               <div className="space-y-3">

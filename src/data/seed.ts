@@ -9,11 +9,13 @@ import { SEED_SEO_META } from "@/data/seo-meta";
 import { SEED_SITE_CONTENT } from "@/data/site-content";
 import { SEED_SUCCESS_STORIES } from "@/data/success-stories";
 import { SEED_TESTIMONIALS } from "@/data/testimonials";
+import { SEED_VIDEO_STORIES } from "@/data/video-stories";
 
 export const INITIAL_DATABASE: AcademyDatabase = {
   categories: SEED_CATEGORIES,
   courses: SEED_COURSES,
   successStories: SEED_SUCCESS_STORIES,
+  videoStories: SEED_VIDEO_STORIES,
   testimonials: SEED_TESTIMONIALS,
   blogs: SEED_BLOGS,
   siteContent: SEED_SITE_CONTENT,

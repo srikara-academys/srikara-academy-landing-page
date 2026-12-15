@@ -6,11 +6,12 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Clock, Flame, Layers, Sparkles } from "lucide-react";
 import { TiltCard } from "@/components/ui/MotionPrimitives";
-import type { Course } from "@/types";
+import type { Course, CourseCategory } from "@/types";
 
 interface CategoryShowcaseItem {
   id: string;
-  filterKey: "tech" | "accounting" | "marketing";
+  slug: string;
+  shortName: string;
   title: string;
   subtitle: string;
   href: string;
@@ -24,7 +25,8 @@ interface CategoryShowcaseItem {
 const SHOWCASE_CATEGORIES: CategoryShowcaseItem[] = [
   {
     id: "programming-ai",
-    filterKey: "tech",
+    slug: "technology-software-development",
+    shortName: "Tech & AI",
     title: "Programming • Development • AI & Data",
     subtitle: "Coding with AI",
     href: "/courses/technology-software-development",
@@ -36,7 +38,8 @@ const SHOWCASE_CATEGORIES: CategoryShowcaseItem[] = [
   },
   {
     id: "accounting-tax",
-    filterKey: "accounting",
+    slug: "accounting-finance-taxation",
+    shortName: "Accounting & Tax",
     title: "Accounting • Finance • Tax",
     subtitle: "Official Zoho Books & Tally",
     href: "/courses/accounting-finance-taxation",
@@ -48,7 +51,8 @@ const SHOWCASE_CATEGORIES: CategoryShowcaseItem[] = [
   },
   {
     id: "marketing-design",
-    filterKey: "marketing",
+    slug: "digital-marketing-creative-design",
+    shortName: "Marketing & Design",
     title: "Digital Marketing & Creative Design",
     subtitle: "Creative Learning with AI",
     href: "/courses/digital-marketing-creative-design",
@@ -60,37 +64,75 @@ const SHOWCASE_CATEGORIES: CategoryShowcaseItem[] = [
   },
 ];
 
-const FILTERS = [
-  { key: "all", label: "All Domains" },
-  { key: "tech", label: "Tech & AI" },
-  { key: "accounting", label: "Accounting & Tax" },
-  { key: "marketing", label: "Marketing & Design" },
-] as const;
-
 export function CourseCategoriesShowcase({
   featuredCourses = [],
+  categories = [],
+  eyebrow,
+  heading,
+  subtitle,
+  allFilterLabel,
 }: {
   featuredCourses?: Course[];
+  categories?: CourseCategory[];
+  eyebrow?: string;
+  heading?: string;
+  subtitle?: string;
+  allFilterLabel?: string;
 }) {
   const prefersReduced = useReducedMotion();
-  const [filter, setFilter] = React.useState<
-    "all" | "tech" | "accounting" | "marketing"
-  >("all");
+  const [filter, setFilter] = React.useState<string>("all");
+
+  const showcaseItems = React.useMemo<CategoryShowcaseItem[]>(() => {
+    if (categories.length === 0) {
+      return [];
+    }
+
+    const sheetShowcase = categories.filter(
+      (c) =>
+        Boolean(c.badge) ||
+        Boolean(c.subtitle) ||
+        Array.isArray(c.tags) ||
+        Array.isArray(c.highlights)
+    );
+    if (sheetShowcase.length === 0) {
+      return SHOWCASE_CATEGORIES;
+    }
+
+    return sheetShowcase.map((cat) => ({
+      id: cat.id,
+      slug: cat.slug,
+      shortName: cat.shortName || cat.name,
+      title: cat.name,
+      subtitle: cat.subtitle ?? "",
+      href: `/courses/${cat.slug}`,
+      image: cat.image || "",
+      badge: cat.badge ?? "",
+      duration: cat.duration ?? "",
+      tags: cat.tags ?? [],
+      highlights: cat.highlights ?? [],
+    }));
+  }, [categories]);
+
+  const filterOptions = React.useMemo(
+    () => [
+      { key: "all", label: allFilterLabel || "All Domains" },
+      ...showcaseItems.map((item) => ({
+        key: item.slug,
+        label: item.shortName,
+      })),
+    ],
+    [allFilterLabel, showcaseItems]
+  );
 
   const visibleCards = React.useMemo(() => {
-    if (filter === "all") return SHOWCASE_CATEGORIES;
-    return SHOWCASE_CATEGORIES.filter((c) => c.filterKey === filter);
-  }, [filter]);
+    if (filter === "all") return showcaseItems;
+    return showcaseItems.filter((c) => c.slug === filter);
+  }, [filter, showcaseItems]);
 
   const filteredQuickCourses = React.useMemo(() => {
     if (filter === "all") return featuredCourses.slice(0, 4);
-    const slugMap: Record<string, string> = {
-      tech: "technology-software-development",
-      accounting: "accounting-finance-taxation",
-      marketing: "digital-marketing-creative-design",
-    };
     return featuredCourses
-      .filter((c) => c.categorySlug === slugMap[filter])
+      .filter((c) => c.categorySlug === filter)
       .slice(0, 4);
   }, [featuredCourses, filter]);
 
@@ -105,58 +147,66 @@ export function CourseCategoriesShowcase({
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#B5121B]/20 bg-white px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#B5121B]">
               <span className="signature-slash" />
-              <span>Career-Ready Tracks</span>
+              <span>{eyebrow || "Career-Ready Tracks"}</span>
             </div>
             <h2
               id="course-categories-heading"
               className="heading-2 mt-3 text-[#111111]"
             >
-              Explore Our{" "}
-              <span className="text-[#B5121B]">Course Categories</span>
+              {heading &&
+                heading.trim() !== "Explore Our Course Categories" ? (
+                heading
+              ) : (
+                <>
+                  Explore Our{" "}
+                  <span className="text-[#B5121B]">Course Categories</span>
+                </>
+              )}
             </h2>
             <p className="mt-2.5 text-sm leading-relaxed text-[#666666] md:text-base">
-              Choose an industry-aligned domain with live mentor guidance,
-              structured syllabi, and dedicated placement preparation.
+              {subtitle ||
+                "Choose an industry-aligned domain with live mentor guidance, structured syllabi, and dedicated placement preparation."}
             </p>
           </div>
 
           {/* Filter Pills */}
-          <div
-            role="tablist"
-            aria-label="Filter course categories"
-            className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5E5] bg-white p-1.5 shadow-2xs"
-          >
-            {FILTERS.map((f) => {
-              const active = filter === f.key;
-              return (
-                <button
-                  key={f.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFilter(f.key)}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
-                    active
-                      ? "bg-[#B5121B] text-white shadow-sm"
-                      : "text-[#292929] hover:bg-[#F5F5F5]"
-                  }`}
-                >
-                  {f.label}
-                </button>
-              );
-            })}
-          </div>
+          {showcaseItems.length > 0 && (
+            <div
+              role="tablist"
+              aria-label="Filter course categories"
+              className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#E5E5E5] bg-white p-1.5 shadow-2xs"
+            >
+              {filterOptions.map((f) => {
+                const active = filter === f.key;
+                return (
+                  <button
+                    key={f.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(f.key)}
+                    className={`rounded-xl px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                      active
+                        ? "bg-[#B5121B] text-white shadow-sm"
+                        : "text-[#292929] hover:bg-[#F5F5F5]"
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* 3D Tilt Category Cards */}
         <div
-          className={`mt-10 grid grid-cols-1 gap-7 ${
-            visibleCards.length === 1
-              ? "lg:grid-cols-1 max-w-xl"
-              : visibleCards.length === 2
-                ? "md:grid-cols-2"
-                : "md:grid-cols-2 lg:grid-cols-3"
-          }`}
+          className={`mt-10 grid grid-cols-1 gap-7 ${visibleCards.length === 1
+            ? "lg:grid-cols-1 max-w-xl"
+            : visibleCards.length === 2
+              ? "md:grid-cols-2"
+              : "md:grid-cols-2 lg:grid-cols-3"
+            }`}
         >
           {visibleCards.map((card, idx) => (
             <motion.div
@@ -169,30 +219,42 @@ export function CourseCategoriesShowcase({
               <TiltCard className="h-full">
                 <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-[#E5E5E5] bg-white shadow-[0_8px_28px_-10px_rgba(17,17,17,0.08)] transition-shadow duration-300 hover:border-[#B5121B]/40 hover:shadow-[0_20px_44px_-14px_rgba(17,17,17,0.16)]">
                   {/* Image Header */}
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#111111]">
-                    <Image
-                      src={card.image}
-                      alt={card.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-[#1C1C22] via-[#141418] to-[#2B0A0D]">
+                    {card.image ? (
+                      <Image
+                        src={card.image}
+                        alt={card.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 33vw"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : null}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/80 via-[#111111]/20 to-transparent" />
 
-                    <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#111111]/85 px-3 py-1 text-[11px] font-bold text-[#F2B400] backdrop-blur-xs">
-                      <Flame className="h-3.5 w-3.5 text-[#B5121B]" />
-                      <span>{card.badge}</span>
-                    </div>
+                    {card.badge ? (
+                      <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#111111]/85 px-3 py-1 text-[11px] font-bold text-[#F2B400] backdrop-blur-xs">
+                        <Flame className="h-3.5 w-3.5 text-[#B5121B]" />
+                        <span>{card.badge}</span>
+                      </div>
+                    ) : null}
 
-                    <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-                      <span className="text-xs font-semibold text-white/90">
-                        {card.subtitle}
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs">
-                        <Clock className="h-3 w-3 text-[#F2B400]" />
-                        {card.duration}
-                      </span>
-                    </div>
+                    {(card.subtitle || card.duration) ? (
+                      <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
+                        {card.subtitle ? (
+                          <span className="text-xs font-semibold text-white/90">
+                            {card.subtitle}
+                          </span>
+                        ) : (
+                          <span />
+                        )}
+                        {card.duration ? (
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-white/15 px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs">
+                            <Clock className="h-3 w-3 text-[#F2B400]" />
+                            {card.duration}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
                   </div>
 
                   {/* Body */}

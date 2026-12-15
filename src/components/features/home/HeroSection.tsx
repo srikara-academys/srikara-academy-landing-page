@@ -30,9 +30,11 @@ import {
 import type { SuccessStory } from "@/types";
 
 export function HeroSection({
+  headline,
   subheadline,
   stories = [],
 }: {
+  headline?: string;
   subheadline?: string;
   stories?: SuccessStory[];
 }) {
@@ -153,54 +155,69 @@ export function HeroSection({
 
             {/* Word-Reveal Headline */}
             <h1 className="heading-1 mt-5 text-[#111111]">
-              <motion.span
-                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.05 }}
-                className="block"
-              >
-                Build <span className="text-[#B5121B]">Skills.</span>
-              </motion.span>
-
-              <motion.span
-                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.13 }}
-                className="mt-1 block"
-              >
-                Develop Expertise.
-              </motion.span>
-
-              <motion.span
-                initial={prefersReduced ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.21 }}
-                className="mt-1 block"
-              >
-                Move Your{" "}
-                <span className="relative inline-block text-[#B5121B]">
-                  Career Forward.
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 280 14"
-                    fill="none"
-                    className="pointer-events-none absolute -bottom-2 left-0 h-3 w-full"
-                    preserveAspectRatio="none"
+              {headline &&
+              headline.trim() !==
+                "Build Skills. Develop Expertise. Move Your Career Forward." ? (
+                <motion.span
+                  initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.05 }}
+                  className="block"
+                >
+                  {headline}
+                </motion.span>
+              ) : (
+                <>
+                  <motion.span
+                    initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.05 }}
+                    className="block"
                   >
-                    <motion.path
-                      d="M2 10C75 2 195 2 278 9"
-                      stroke="#B5121B"
-                      strokeWidth="3.2"
-                      strokeLinecap="round"
-                      initial={
-                        prefersReduced ? { pathLength: 1 } : { pathLength: 0 }
-                      }
-                      animate={{ pathLength: 1 }}
-                      transition={{ duration: 0.55, delay: 0.4, ease: "easeOut" }}
-                    />
-                  </svg>
-                </span>
-              </motion.span>
+                    Build <span className="text-[#B5121B]">Skills.</span>
+                  </motion.span>
+
+                  <motion.span
+                    initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.13 }}
+                    className="mt-1 block"
+                  >
+                    Develop Expertise.
+                  </motion.span>
+
+                  <motion.span
+                    initial={prefersReduced ? false : { opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.21 }}
+                    className="mt-1 block"
+                  >
+                    Move Your{" "}
+                    <span className="relative inline-block text-[#B5121B]">
+                      Career Forward.
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 280 14"
+                        fill="none"
+                        className="pointer-events-none absolute -bottom-2 left-0 h-3 w-full"
+                        preserveAspectRatio="none"
+                      >
+                        <motion.path
+                          d="M2 10C75 2 195 2 278 9"
+                          stroke="#B5121B"
+                          strokeWidth="3.2"
+                          strokeLinecap="round"
+                          initial={
+                            prefersReduced ? { pathLength: 1 } : { pathLength: 0 }
+                          }
+                          animate={{ pathLength: 1 }}
+                          transition={{ duration: 0.55, delay: 0.4, ease: "easeOut" }}
+                        />
+                      </svg>
+                    </span>
+                  </motion.span>
+                </>
+              )}
             </h1>
 
             <motion.p

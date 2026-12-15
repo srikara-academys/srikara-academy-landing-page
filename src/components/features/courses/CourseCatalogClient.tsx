@@ -17,12 +17,18 @@ import type { Course, CourseCategory, TrainingMode } from "@/types";
 
 interface CourseCatalogClientProps {
   courses: Course[];
+  sheetNewCourses?: Course[];
+  sheetStarterCourses?: Course[];
   categories: CourseCategory[];
+  siteContent?: Record<string, string>;
 }
 
 export function CourseCatalogClient({
   courses,
+  sheetNewCourses,
+  sheetStarterCourses,
   categories,
+  siteContent,
 }: CourseCatalogClientProps) {
   const trendingTabs = React.useMemo(
     () =>
@@ -37,12 +43,23 @@ export function CourseCatalogClient({
     trendingTabs[0]?.slug ?? ""
   );
 
+  const selectedTrendingSlug = trendingTabs.some(
+    (t) => t.slug === activeTrendingSlug
+  )
+    ? activeTrendingSlug
+    : (trendingTabs[0]?.slug ?? "");
+
   const trendingCourses = React.useMemo(() => {
-    const byCat = courses.filter((c) => c.categorySlug === activeTrendingSlug);
-    return (byCat.length > 0 ? byCat : courses).slice(0, 4);
-  }, [courses, activeTrendingSlug]);
+    if (!selectedTrendingSlug) return courses.slice(0, 4);
+    return courses
+      .filter((c) => c.categorySlug === selectedTrendingSlug)
+      .slice(0, 4);
+  }, [courses, selectedTrendingSlug]);
 
   const newCourses = React.useMemo(() => {
+    if (sheetNewCourses !== undefined) {
+      return sheetNewCourses.slice(0, 4);
+    }
     const aiOrFeatured = courses.filter(
       (c) =>
         c.featured ||
@@ -51,9 +68,12 @@ export function CourseCatalogClient({
         c.title.toLowerCase().includes("ux")
     );
     return (aiOrFeatured.length >= 4 ? aiOrFeatured : courses).slice(0, 4);
-  }, [courses]);
+  }, [courses, sheetNewCourses]);
 
   const foundationCourses = React.useMemo(() => {
+    if (sheetStarterCourses !== undefined) {
+      return sheetStarterCourses.slice(0, 4);
+    }
     const starters = courses.filter(
       (c) =>
         c.level === "Beginner" ||
@@ -61,7 +81,7 @@ export function CourseCatalogClient({
         c.level === "All Levels"
     );
     return (starters.length >= 4 ? starters : courses).slice(0, 4);
-  }, [courses]);
+  }, [courses, sheetStarterCourses]);
 
   const [search, setSearch] = React.useState("");
   const [selectedCategories, setSelectedCategories] = React.useState<string[]>([]);
@@ -166,15 +186,18 @@ export function CourseCatalogClient({
       <section className="py-12 md:py-16 bg-white">
         <div className="container-page space-y-8">
           <div className="text-center space-y-2">
-            <h2 className="heading-2 text-[#111111]">Trending Skills</h2>
+            <h2 className="heading-2 text-[#111111]">
+              {siteContent?.trending_section_title || "Trending Skills"}
+            </h2>
             <p className="text-sm text-[#666666]">
-              Most-enrolled job-oriented tracks curated with Coimbatore &amp; global hiring partners.
+              {siteContent?.trending_section_subtitle ||
+                "Most-enrolled job-oriented tracks curated with Coimbatore & global hiring partners."}
             </p>
           </div>
 
           <div className="flex items-center justify-start md:justify-center gap-2 overflow-x-auto border-b border-[#EAEAEA] pb-px">
             {trendingTabs.map((tab) => {
-              const active = tab.slug === activeTrendingSlug;
+              const active = tab.slug === selectedTrendingSlug;
               return (
                 <button
                   key={tab.slug}
@@ -192,20 +215,26 @@ export function CourseCatalogClient({
             })}
           </div>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {trendingCourses.map((course) => (
-              <CatalogCourseCard key={course.id} course={course} />
-            ))}
-          </div>
+          {trendingCourses.length > 0 ? (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {trendingCourses.map((course) => (
+                <CatalogCourseCard key={course.id} course={course} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-[#E5E5E5] bg-[#FAFAFA] py-10 text-center text-sm text-[#666666]">
+              No courses published in this category yet.
+            </div>
+          )}
 
           <div className="flex justify-end">
             <button
               type="button"
-              onClick={() => jumpToExplore(activeTrendingSlug)}
+              onClick={() => jumpToExplore(selectedTrendingSlug)}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#B5121B] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#8F0010] cursor-pointer"
             >
               View all{" "}
-              {trendingTabs.find((t) => t.slug === activeTrendingSlug)?.label ?? ""}{" "}
+              {trendingTabs.find((t) => t.slug === selectedTrendingSlug)?.label ?? ""}{" "}
               courses
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
@@ -218,17 +247,26 @@ export function CourseCatalogClient({
       <section className="py-12 md:py-14 bg-white">
         <div className="container-page space-y-8">
           <div className="text-center space-y-1.5">
-            <h2 className="heading-2 text-[#111111]">New Courses for you</h2>
+            <h2 className="heading-2 text-[#111111]">
+              {siteContent?.new_courses_title || "New Courses for you"}
+            </h2>
             <p className="text-sm text-[#666666]">
-              Updated 2026 curricula with GenAI workflows, modern frameworks, and practical labs.
+              {siteContent?.new_courses_subtitle ||
+                "Updated 2026 curricula with GenAI workflows, modern frameworks, and practical labs."}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {newCourses.map((course) => (
-              <CatalogCourseCard key={`new-${course.id}`} course={course} />
-            ))}
-          </div>
+          {newCourses.length > 0 ? (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {newCourses.map((course) => (
+                <CatalogCourseCard key={`new-${course.id}`} course={course} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-[#E5E5E5] bg-[#FAFAFA] py-10 text-center text-sm text-[#666666]">
+              No new courses published yet.
+            </div>
+          )}
 
           <div className="flex justify-end">
             <button
@@ -236,7 +274,7 @@ export function CourseCatalogClient({
               onClick={() => jumpToExplore()}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#111111] bg-white px-4 py-2 text-xs font-semibold text-[#111111] transition-colors hover:bg-[#111111] hover:text-white cursor-pointer"
             >
-              View all New courses
+              {siteContent?.new_courses_cta_label || "View all New courses"}
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -247,23 +285,33 @@ export function CourseCatalogClient({
         <div className="container-page space-y-8">
           <div className="text-center space-y-1.5">
             <h2 className="heading-2 text-[#111111]">
-              Starter &amp; Free Demo Tracks
+              {siteContent?.starter_tracks_title ||
+                "Starter & Free Demo Tracks"}
             </h2>
             <p className="text-sm text-[#666666]">
-              Begin with a free live demo class before enrolling in a full certification track.
+              {siteContent?.starter_tracks_subtitle ||
+                "Begin with a free live demo class before enrolling in a full certification track."}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {foundationCourses.map((course) => (
-              <CatalogCourseCard
-                key={`starter-${course.id}`}
-                course={course}
-                footerActionLabel="Book Free Demo"
-                footerActionHref={`/book-demo?course=${encodeURIComponent(course.title)}`}
-              />
-            ))}
-          </div>
+          {foundationCourses.length > 0 ? (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {foundationCourses.map((course) => (
+                <CatalogCourseCard
+                  key={`starter-${course.id}`}
+                  course={course}
+                  footerActionLabel={
+                    siteContent?.starter_tracks_cta_label || "Book Free Demo"
+                  }
+                  footerActionHref={`/book-demo?course=${encodeURIComponent(course.title)}`}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-[#E5E5E5] bg-white py-10 text-center text-sm text-[#666666]">
+              No starter tracks published yet.
+            </div>
+          )}
         </div>
       </section>
 

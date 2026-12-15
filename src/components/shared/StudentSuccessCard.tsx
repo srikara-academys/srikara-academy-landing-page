@@ -11,9 +11,9 @@ export function StudentSuccessCard({ story }: { story: SuccessStory }) {
     .slice(0, 2)
     .toUpperCase();
 
-  const trackTitle = story.trackTitle || "Career Training";
-  const trackSubtitle = story.trackSubtitle || story.courseCompleted;
-  const skills = story.skills || ["Practical", "Projects", "Career"];
+  const trackTitle = story.trackTitle?.trim() || "";
+  const trackSubtitle = story.trackSubtitle?.trim() || "";
+  const skills = story.skills ?? [];
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white shadow-[0_4px_18px_-6px_rgba(17,17,17,0.08)] transition-all duration-200 hover:-translate-y-1 hover:border-[#B90012]/40 hover:shadow-lg">
@@ -58,10 +58,12 @@ export function StudentSuccessCard({ story }: { story: SuccessStory }) {
             </span>
           </div>
 
-          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-            <Check className="h-3 w-3" />
-            PLACED
-          </span>
+          {story.verified !== false && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+              <Check className="h-3 w-3" />
+              PLACED
+            </span>
+          )}
         </div>
 
         {/* Avatar + Track + Skills */}
@@ -83,22 +85,28 @@ export function StudentSuccessCard({ story }: { story: SuccessStory }) {
           )}
 
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-[#111111] truncate">
-              {trackTitle}
-            </p>
-            <p className="text-xs font-bold italic text-[#B90012] truncate">
-              {trackSubtitle}
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {skills.map((skill) => (
-                <span
-                  key={skill}
-                  className="rounded-md border border-[#E5E5E5] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#292929] shadow-2xs"
-                >
-                  {skill}
-                </span>
-              ))}
-            </div>
+            {trackTitle ? (
+              <p className="text-xs font-bold text-[#111111] truncate">
+                {trackTitle}
+              </p>
+            ) : null}
+            {trackSubtitle ? (
+              <p className="text-xs font-bold italic text-[#B90012] truncate">
+                {trackSubtitle}
+              </p>
+            ) : null}
+            {skills.length > 0 ? (
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="rounded-md border border-[#E5E5E5] bg-white px-2 py-0.5 text-[10px] font-semibold text-[#292929] shadow-2xs"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
         </div>
       </div>
@@ -109,43 +117,51 @@ export function StudentSuccessCard({ story }: { story: SuccessStory }) {
           <h3 className="text-xl font-bold text-[#111111]">
             {story.studentName}
           </h3>
-          <p className="mt-0.5 text-xs font-medium text-[#666666]">
-            {story.courseCompleted}
-          </p>
+          {story.courseCompleted ? (
+            <p className="mt-0.5 text-xs font-medium text-[#666666]">
+              {story.courseCompleted}
+            </p>
+          ) : null}
 
           {/* Vertical Before -> After Timeline */}
-          <div className="mt-5 relative pl-6 space-y-5">
-            <div
-              aria-hidden="true"
-              className="absolute left-[7px] top-2 bottom-2 w-px border-l border-dashed border-[#D4D4D4]"
-            />
-
-            <div className="relative">
-              <span
+          {(story.previousStage || story.currentOutcome) ? (
+            <div className="mt-5 relative pl-6 space-y-5">
+              <div
                 aria-hidden="true"
-                className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-[#D4D4D4] bg-white"
+                className="absolute left-[7px] top-2 bottom-2 w-px border-l border-dashed border-[#D4D4D4]"
               />
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#666666]">
-                Before Srikara
-              </span>
-              <span className="mt-0.5 block text-sm font-medium text-[#292929]">
-                {story.previousStage}
-              </span>
-            </div>
 
-            <div className="relative">
-              <span
-                aria-hidden="true"
-                className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full bg-[#B90012] ring-4 ring-[#B90012]/15"
-              />
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-[#666666]">
-                The Next Chapter
-              </span>
-              <span className="mt-0.5 block text-sm font-bold text-[#111111]">
-                {story.currentOutcome}
-              </span>
+              {story.previousStage ? (
+                <div className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full border-2 border-[#D4D4D4] bg-white"
+                  />
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#666666]">
+                    Before Srikara
+                  </span>
+                  <span className="mt-0.5 block text-sm font-medium text-[#292929]">
+                    {story.previousStage}
+                  </span>
+                </div>
+              ) : null}
+
+              {story.currentOutcome ? (
+                <div className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-6 top-1 h-3.5 w-3.5 rounded-full bg-[#B90012] ring-4 ring-[#B90012]/15"
+                  />
+                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#666666]">
+                    The Next Chapter
+                  </span>
+                  <span className="mt-0.5 block text-sm font-bold text-[#111111]">
+                    {story.currentOutcome}
+                  </span>
+                </div>
+              ) : null}
             </div>
-          </div>
+          ) : null}
         </div>
 
         {/* Footer */}

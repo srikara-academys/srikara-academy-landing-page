@@ -352,14 +352,22 @@ export function BookDemoLandingClient({
                 className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#EAEAEA] bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#B5121B]/40 hover:shadow-md"
               >
                 <div>
-                  <div className="relative h-36 w-full overflow-hidden bg-[#141418]">
-                    <Image
-                      src={course.image}
-                      alt={course.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 25vw"
-                      className="object-cover"
-                    />
+                  <div className="relative h-36 w-full overflow-hidden bg-gradient-to-br from-[#1C1C22] via-[#141418] to-[#2B0A0D]">
+                    {course.image ? (
+                      <Image
+                        src={course.image}
+                        alt={course.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 25vw"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center px-3 text-center">
+                        <span className="text-xs font-semibold text-white/75 line-clamp-2">
+                          {course.title}
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <div className="p-4 space-y-1.5">
                     <h3 className="line-clamp-2 text-sm font-semibold text-[#111111]">
