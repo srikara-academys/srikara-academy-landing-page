@@ -23,6 +23,8 @@ export const SHEET_TABS = [
   "New Courses for you",
   "Starter & Free Demo Tracks",
   "Explore All Courses",
+  "explore all courses",
+  "explore all course",
   "expore all course",
   "Courses",
   "Course_Syllabus",
@@ -788,6 +790,8 @@ export async function fetchSheetSyncPayload(
     newCoursesTab,
     starterCoursesTab,
     exploreAllCoursesTab,
+    exploreAllLowerPluralTab,
+    exploreAllLowerSingularTab,
     exploreAllAliasTab,
     coursesTab,
     syllabusTab,
@@ -809,6 +813,8 @@ export async function fetchSheetSyncPayload(
     newCoursesTab,
     starterCoursesTab,
     exploreAllCoursesTab,
+    exploreAllLowerPluralTab,
+    exploreAllLowerSingularTab,
     exploreAllAliasTab,
     coursesTab,
     syllabusTab,
@@ -849,11 +855,13 @@ export async function fetchSheetSyncPayload(
   const validStarterCoursesTab = isCourseHeaders(starterCoursesTab)
     ? starterCoursesTab
     : null;
-  const validExploreCoursesTab = isCourseHeaders(exploreAllCoursesTab)
-    ? exploreAllCoursesTab
-    : isCourseHeaders(exploreAllAliasTab)
-      ? exploreAllAliasTab
-      : null;
+  const validExploreCoursesTab =
+    [
+      exploreAllCoursesTab,
+      exploreAllLowerPluralTab,
+      exploreAllLowerSingularTab,
+      exploreAllAliasTab,
+    ].find((tab) => isCourseHeaders(tab)) ?? null;
   const validSyllabusTab = hasAnyHeader(syllabusTab, [
     "course_slug",
     "module_title",

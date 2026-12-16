@@ -126,10 +126,19 @@ function syncAllTabsToWebsite(silent) {
   const starterTab = readTab("Starter & Free Demo Tracks");
   const starterCourses = starterTab ? mapCourseRows(starterTab) : undefined;
 
-  const exploreAllNamedTab = readTab("Explore All Courses");
-  const exploreAllAliasTab = readTab("expore all course");
-  const exploreAllTab =
-    exploreAllNamedTab !== null ? exploreAllNamedTab : exploreAllAliasTab;
+  const findTabByNames = (names) => {
+    const normalized = names.map((n) => n.toLowerCase());
+    const match = ss
+      .getSheets()
+      .find((s) => normalized.includes(s.getName().trim().toLowerCase()));
+    return match ? readTab(match.getName()) : null;
+  };
+
+  const exploreAllTab = findTabByNames([
+    "Explore All Courses",
+    "explore all course",
+    "expore all course",
+  ]);
   const exploreCourses = exploreAllTab ? mapCourseRows(exploreAllTab) : undefined;
 
   const exploreTab = readTab("Explore Our Course Categories");
