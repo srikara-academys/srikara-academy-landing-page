@@ -19,6 +19,7 @@ interface CourseCatalogClientProps {
   courses: Course[];
   sheetNewCourses?: Course[];
   sheetStarterCourses?: Course[];
+  sheetExploreCourses?: Course[];
   categories: CourseCategory[];
   siteContent?: Record<string, string>;
 }
@@ -27,6 +28,7 @@ export function CourseCatalogClient({
   courses,
   sheetNewCourses,
   sheetStarterCourses,
+  sheetExploreCourses,
   categories,
   siteContent,
 }: CourseCatalogClientProps) {
@@ -125,9 +127,17 @@ export function CourseCatalogClient({
     selectedDurations.length +
     (search.trim() ? 1 : 0);
 
+  const exploreCourses = React.useMemo(
+    () =>
+      sheetExploreCourses && sheetExploreCourses.length > 0
+        ? sheetExploreCourses
+        : courses,
+    [courses, sheetExploreCourses]
+  );
+
   const filteredCourses = React.useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = courses.filter((course) => {
+    const list = exploreCourses.filter((course) => {
       if (
         selectedCategories.length > 0 &&
         !selectedCategories.includes(course.categorySlug)
@@ -170,7 +180,7 @@ export function CourseCatalogClient({
       (a, b) => Number(b.featured) - Number(a.featured) || a.sortOrder - b.sortOrder
     );
   }, [
-    courses,
+    exploreCourses,
     search,
     selectedCategories,
     selectedModes,
@@ -325,7 +335,7 @@ export function CourseCatalogClient({
             <div>
               <h2 className="heading-2 text-[#111111]">Explore all courses</h2>
               <p className="mt-1 text-xs md:text-sm text-[#666666]">
-                Showing {filteredCourses.length} of {courses.length} published courses
+                Showing {filteredCourses.length} of {exploreCourses.length} published courses
               </p>
             </div>
 

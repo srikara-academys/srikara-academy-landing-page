@@ -126,6 +126,12 @@ function syncAllTabsToWebsite(silent) {
   const starterTab = readTab("Starter & Free Demo Tracks");
   const starterCourses = starterTab ? mapCourseRows(starterTab) : undefined;
 
+  const exploreAllNamedTab = readTab("Explore All Courses");
+  const exploreAllAliasTab = readTab("expore all course");
+  const exploreAllTab =
+    exploreAllNamedTab !== null ? exploreAllNamedTab : exploreAllAliasTab;
+  const exploreCourses = exploreAllTab ? mapCourseRows(exploreAllTab) : undefined;
+
   const exploreTab = readTab("Explore Our Course Categories");
   const legacyCatTab = readTab("Categories");
   const categoryRows = exploreTab !== null ? exploreTab : legacyCatTab;
@@ -230,6 +236,7 @@ function syncAllTabsToWebsite(silent) {
     courses,
     newCourses,
     starterCourses,
+    exploreCourses,
     categories,
     blogs,
     successStories,

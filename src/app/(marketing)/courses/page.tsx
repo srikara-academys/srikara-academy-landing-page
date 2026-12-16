@@ -2,6 +2,7 @@ import { CourseCatalogClient } from "@/components/features/courses/CourseCatalog
 import {
   getCategories,
   getCourses,
+  getExploreCourses,
   getNewCourses,
   getSiteContentMap,
   getStarterCourses,
@@ -18,20 +19,28 @@ export const metadata = buildPageMetadata({
 export const dynamic = "force-dynamic";
 
 export default async function AllCoursesPage() {
-  const [categories, courses, sheetNewCourses, sheetStarterCourses, siteContent] =
-    await Promise.all([
-      getCategories(),
-      getCourses({ publishedOnly: true }),
-      getNewCourses(),
-      getStarterCourses(),
-      getSiteContentMap(),
-    ]);
+  const [
+    categories,
+    courses,
+    sheetNewCourses,
+    sheetStarterCourses,
+    sheetExploreCourses,
+    siteContent,
+  ] = await Promise.all([
+    getCategories(),
+    getCourses({ publishedOnly: true }),
+    getNewCourses(),
+    getStarterCourses(),
+    getExploreCourses(),
+    getSiteContentMap(),
+  ]);
 
   return (
     <CourseCatalogClient
       courses={courses}
       sheetNewCourses={sheetNewCourses}
       sheetStarterCourses={sheetStarterCourses}
+      sheetExploreCourses={sheetExploreCourses}
       categories={categories}
       siteContent={siteContent}
     />

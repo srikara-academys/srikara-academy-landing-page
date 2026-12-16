@@ -225,6 +225,7 @@ export interface AcademyDatabase {
   courses: Course[];
   newCourses?: Course[];
   starterCourses?: Course[];
+  exploreCourses?: Course[];
   blogs: BlogPost[];
   testimonials: Testimonial[];
   successStories: SuccessStory[];

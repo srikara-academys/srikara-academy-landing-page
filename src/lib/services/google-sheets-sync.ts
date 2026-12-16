@@ -22,6 +22,8 @@ export const SHEET_TABS = [
   "Trending Skills",
   "New Courses for you",
   "Starter & Free Demo Tracks",
+  "Explore All Courses",
+  "expore all course",
   "Courses",
   "Course_Syllabus",
   "Categories",
@@ -36,6 +38,7 @@ export interface SheetSyncPayload {
   courses?: Array<Record<string, unknown>>;
   newCourses?: Array<Record<string, unknown>>;
   starterCourses?: Array<Record<string, unknown>>;
+  exploreCourses?: Array<Record<string, unknown>>;
   categories?: Array<Record<string, unknown>>;
   blogs?: Array<Record<string, unknown>>;
   successStories?: Array<Record<string, unknown>>;
@@ -388,6 +391,13 @@ export function normalizeSheetSyncPayload(
     updates.starterCourses = normalizeCourseRows(
       raw.starterCourses,
       currentDb.starterCourses ?? currentDb.courses
+    );
+  }
+
+  if (Array.isArray(raw.exploreCourses)) {
+    updates.exploreCourses = normalizeCourseRows(
+      raw.exploreCourses,
+      currentDb.exploreCourses ?? currentDb.courses
     );
   }
 
@@ -777,6 +787,8 @@ export async function fetchSheetSyncPayload(
     trendingSkillsTab,
     newCoursesTab,
     starterCoursesTab,
+    exploreAllCoursesTab,
+    exploreAllAliasTab,
     coursesTab,
     syllabusTab,
     legacyCategoriesTab,
@@ -796,6 +808,8 @@ export async function fetchSheetSyncPayload(
     trendingSkillsTab,
     newCoursesTab,
     starterCoursesTab,
+    exploreAllCoursesTab,
+    exploreAllAliasTab,
     coursesTab,
     syllabusTab,
     legacyCategoriesTab,
@@ -835,6 +849,11 @@ export async function fetchSheetSyncPayload(
   const validStarterCoursesTab = isCourseHeaders(starterCoursesTab)
     ? starterCoursesTab
     : null;
+  const validExploreCoursesTab = isCourseHeaders(exploreAllCoursesTab)
+    ? exploreAllCoursesTab
+    : isCourseHeaders(exploreAllAliasTab)
+      ? exploreAllAliasTab
+      : null;
   const validSyllabusTab = hasAnyHeader(syllabusTab, [
     "course_slug",
     "module_title",
@@ -893,11 +912,13 @@ export async function fetchSheetSyncPayload(
   const courses = attachModules(validCoursesTab);
   const newCourses = attachModules(validNewCoursesTab);
   const starterCourses = attachModules(validStarterCoursesTab);
+  const exploreCourses = attachModules(validExploreCoursesTab);
 
   return {
     courses,
     newCourses,
     starterCourses,
+    exploreCourses,
     categories: categoriesTab ? categoriesTab.rows : undefined,
     blogs: validBlogsTab ? validBlogsTab.rows : undefined,
     successStories: validStoriesTab ? validStoriesTab.rows : undefined,

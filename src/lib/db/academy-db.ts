@@ -53,6 +53,7 @@ function hydrateDatabase(parsed?: Partial<AcademyDatabase> | null): AcademyDatab
     courses: parsed?.courses ?? INITIAL_DATABASE.courses,
     newCourses: parsed?.newCourses,
     starterCourses: parsed?.starterCourses,
+    exploreCourses: parsed?.exploreCourses,
     blogs: parsed?.blogs ?? INITIAL_DATABASE.blogs,
     testimonials: parsed?.testimonials ?? INITIAL_DATABASE.testimonials,
     successStories: parsed?.successStories ?? INITIAL_DATABASE.successStories,
@@ -226,6 +227,7 @@ export async function applySheetSync(rawPayload: SheetSyncPayload): Promise<{
     courses: number;
     newCourses: number;
     starterCourses: number;
+    exploreCourses: number;
     categories: number;
     blogs: number;
     successStories: number;
@@ -249,6 +251,7 @@ export async function applySheetSync(rawPayload: SheetSyncPayload): Promise<{
       courses: updates.courses?.length ?? 0,
       newCourses: updates.newCourses?.length ?? 0,
       starterCourses: updates.starterCourses?.length ?? 0,
+      exploreCourses: updates.exploreCourses?.length ?? 0,
       categories: updates.categories?.length ?? 0,
       blogs: updates.blogs?.length ?? 0,
       successStories: updates.successStories?.length ?? 0,
@@ -308,10 +311,19 @@ export async function getStarterCourses(): Promise<Course[] | undefined> {
     .sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
+export async function getExploreCourses(): Promise<Course[] | undefined> {
+  const db = await readDatabase();
+  if (!db.exploreCourses) return undefined;
+  return [...db.exploreCourses]
+    .filter((c) => c.published)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
 export async function getCourseBySlug(slug: string): Promise<Course | null> {
   const db = await readDatabase();
   return (
     db.courses.find((c) => c.slug === slug) ??
+    db.exploreCourses?.find((c) => c.slug === slug) ??
     db.newCourses?.find((c) => c.slug === slug) ??
     db.starterCourses?.find((c) => c.slug === slug) ??
     null
