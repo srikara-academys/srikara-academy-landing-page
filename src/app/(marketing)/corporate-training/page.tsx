@@ -76,7 +76,7 @@ export default async function CorporateTrainingPage() {
 
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7 space-y-5">
-              <Badge variant="gold">
+              <Badge variant="gold" className="text-[#F2B400]">
                 <Building2 className="h-3.5 w-3.5" />
                 Enterprise &amp; Workforce Development
               </Badge>

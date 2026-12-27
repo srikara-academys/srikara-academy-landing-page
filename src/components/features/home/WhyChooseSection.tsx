@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -14,6 +15,26 @@ import {
 
 export function WhyChooseSection() {
   const prefersReduced = useReducedMotion();
+  // false => 1st yellow, 2nd white, 3rd yellow
+  // true  => 1st white, 2nd yellow, 3rd white
+  const [swapped, setSwapped] = React.useState(false);
+
+  const toggleAlternatingColors = () => setSwapped((prev) => !prev);
+  const handleCardKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      toggleAlternatingColors();
+    }
+  };
+
+  const isFirstYellow = !swapped;
+  const isSecondYellow = swapped;
+  const isThirdYellow = !swapped;
+
+  const yellowCardClasses =
+    "border-[#F2B400]/45 bg-[#F2B400]/10 hover:border-[#F2B400]";
+  const whiteCardClasses =
+    "border-[#E5E5E5] bg-white hover:border-[#B5121B]/40";
 
   return (
     <section
@@ -130,20 +151,36 @@ export function WhyChooseSection() {
 
           {/* Bento 3: Placement Cell */}
           <motion.article
+            role="button"
+            tabIndex={0}
+            onClick={toggleAlternatingColors}
+            onKeyDown={handleCardKeyDown}
             initial={prefersReduced ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, delay: 0.14 }}
-            className="group flex flex-col justify-between rounded-3xl border border-[#E5E5E5] bg-white p-6 shadow-xs transition-all hover:-translate-y-1 hover:border-[#B5121B]/40 hover:shadow-md md:col-span-4"
+            className={`group flex cursor-pointer select-none flex-col justify-between rounded-3xl border p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md md:col-span-4 ${
+              isFirstYellow ? yellowCardClasses : whiteCardClasses
+            }`}
           >
             <div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#B5121B]/10 text-[#B5121B] transition-colors group-hover:bg-[#B5121B] group-hover:text-white">
+              <div
+                className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors duration-300 ${
+                  isFirstYellow
+                    ? "bg-[#111111] text-[#F2B400]"
+                    : "bg-[#B5121B]/10 text-[#B5121B] group-hover:bg-[#B5121B] group-hover:text-white"
+                }`}
+              >
                 <Briefcase className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-lg font-extrabold text-[#111111]">
                 Dedicated Placement Support
               </h3>
-              <p className="mt-1.5 text-sm text-[#666666]">
+              <p
+                className={`mt-1.5 text-sm transition-colors duration-300 ${
+                  isFirstYellow ? "text-[#292929]" : "text-[#666666]"
+                }`}
+              >
                 120+ hiring partners across Coimbatore, Chennai & Bengaluru with
                 direct interview scheduling.
               </p>
@@ -152,20 +189,36 @@ export function WhyChooseSection() {
 
           {/* Bento 4: Official Certification */}
           <motion.article
+            role="button"
+            tabIndex={0}
+            onClick={toggleAlternatingColors}
+            onKeyDown={handleCardKeyDown}
             initial={prefersReduced ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, delay: 0.2 }}
-            className="group flex flex-col justify-between rounded-3xl border border-[#F2B400]/45 bg-[#F2B400]/10 p-6 transition-all hover:-translate-y-1 hover:shadow-md md:col-span-4"
+            className={`group flex cursor-pointer select-none flex-col justify-between rounded-3xl border p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md md:col-span-4 ${
+              isSecondYellow ? yellowCardClasses : whiteCardClasses
+            }`}
           >
             <div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#111111] text-[#F2B400]">
+              <div
+                className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors duration-300 ${
+                  isSecondYellow
+                    ? "bg-[#111111] text-[#F2B400]"
+                    : "bg-[#B5121B]/10 text-[#B5121B] group-hover:bg-[#B5121B] group-hover:text-white"
+                }`}
+              >
                 <Award className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-lg font-extrabold text-[#111111]">
                 Official Certifications
               </h3>
-              <p className="mt-1.5 text-sm text-[#292929]">
+              <p
+                className={`mt-1.5 text-sm transition-colors duration-300 ${
+                  isSecondYellow ? "text-[#292929]" : "text-[#666666]"
+                }`}
+              >
                 Industry-recognized credentials including Official Zoho Books
                 Partner training & verified project certificates.
               </p>
@@ -174,25 +227,47 @@ export function WhyChooseSection() {
 
           {/* Bento 5: Daily Practice + Mock Interviews */}
           <motion.article
+            role="button"
+            tabIndex={0}
+            onClick={toggleAlternatingColors}
+            onKeyDown={handleCardKeyDown}
             initial={prefersReduced ? false : { opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, delay: 0.26 }}
-            className="group flex flex-col justify-between rounded-3xl border border-[#E5E5E5] bg-white p-6 shadow-xs transition-all hover:-translate-y-1 hover:border-[#B5121B]/40 hover:shadow-md md:col-span-4"
+            className={`group flex cursor-pointer select-none flex-col justify-between rounded-3xl border p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-md md:col-span-4 ${
+              isThirdYellow ? yellowCardClasses : whiteCardClasses
+            }`}
           >
             <div>
               <div className="flex items-center gap-2">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#111111]/8 text-[#111111] group-hover:bg-[#111111] group-hover:text-[#F2B400] transition-colors">
+                <span
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors duration-300 ${
+                    isThirdYellow
+                      ? "bg-[#111111] text-[#F2B400]"
+                      : "bg-[#111111]/8 text-[#111111] group-hover:bg-[#111111] group-hover:text-[#F2B400]"
+                  }`}
+                >
                   <Code2 className="h-5 w-5" />
                 </span>
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#B5121B]/10 text-[#B5121B]">
+                <span
+                  className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors duration-300 ${
+                    isThirdYellow
+                      ? "bg-white/80 text-[#B5121B]"
+                      : "bg-[#B5121B]/10 text-[#B5121B]"
+                  }`}
+                >
                   <MessageSquareCheck className="h-5 w-5" />
                 </span>
               </div>
               <h3 className="mt-4 text-lg font-extrabold text-[#111111]">
                 Daily Practice & Mock Rounds
               </h3>
-              <p className="mt-1.5 text-sm text-[#666666]">
+              <p
+                className={`mt-1.5 text-sm transition-colors duration-300 ${
+                  isThirdYellow ? "text-[#292929]" : "text-[#666666]"
+                }`}
+              >
                 Structured daily lab assignments, ATS resume workshops, and
                 technical + HR mock interviews.
               </p>

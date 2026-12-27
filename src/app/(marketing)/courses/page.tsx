@@ -1,5 +1,12 @@
 import { CourseCatalogClient } from "@/components/features/courses/CourseCatalogClient";
-import { getCategories, getCourses } from "@/lib/db/academy-db";
+import {
+  getCategories,
+  getCourses,
+  getExploreCourses,
+  getNewCourses,
+  getSiteContentMap,
+  getStarterCourses,
+} from "@/lib/db/academy-db";
 import { buildPageMetadata } from "@/config/seo";
 
 export const metadata = buildPageMetadata({
@@ -12,10 +19,30 @@ export const metadata = buildPageMetadata({
 export const dynamic = "force-dynamic";
 
 export default async function AllCoursesPage() {
-  const [categories, courses] = await Promise.all([
+  const [
+    categories,
+    courses,
+    sheetNewCourses,
+    sheetStarterCourses,
+    sheetExploreCourses,
+    siteContent,
+  ] = await Promise.all([
     getCategories(),
     getCourses({ publishedOnly: true }),
+    getNewCourses(),
+    getStarterCourses(),
+    getExploreCourses(),
+    getSiteContentMap(),
   ]);
 
-  return <CourseCatalogClient courses={courses} categories={categories} />;
+  return (
+    <CourseCatalogClient
+      courses={courses}
+      sheetNewCourses={sheetNewCourses}
+      sheetStarterCourses={sheetStarterCourses}
+      sheetExploreCourses={sheetExploreCourses}
+      categories={categories}
+      siteContent={siteContent}
+    />
+  );
 }

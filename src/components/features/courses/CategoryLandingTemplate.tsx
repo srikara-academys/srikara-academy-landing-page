@@ -33,7 +33,9 @@ export function CategoryLandingTemplate({
 
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7 space-y-5">
-              <Badge variant="gold">Course Category</Badge>
+              <Badge variant="gold" className="text-[#F2B400]">
+                Course Category
+              </Badge>
               <h1 className="heading-1 text-white">{category.name}</h1>
               <p className="text-base md:text-lg text-white/80 leading-relaxed max-w-2xl">
                 {category.heroSummary}
@@ -60,18 +62,21 @@ export function CategoryLandingTemplate({
               </div>
             </div>
 
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/15 shadow-xl">
-                <Image
-                  src={category.image}
-                  alt={category.name}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover"
-                />
+            {category.image ? (
+              <div className="lg:col-span-5">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/15 shadow-xl">
+                  <Image
+                    src={category.image}
+                    alt={category.name}
+                    fill
+                    priority
+                    unoptimized={category.image.startsWith("http")}
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="object-cover"
+                  />
+                </div>
               </div>
-            </div>
+            ) : null}
           </div>
         </div>
       </section>

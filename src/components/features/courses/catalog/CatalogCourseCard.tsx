@@ -26,16 +26,24 @@ export function CatalogCourseCard({
     <article className="group flex flex-col overflow-hidden rounded-xl border border-[#E5E5E5] bg-white shadow-[0_2px_10px_-2px_rgba(17,17,17,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#B5121B]/40 hover:shadow-[0_14px_28px_-10px_rgba(17,17,17,0.12)]">
       <Link
         href={`/courses/${course.slug}`}
-        className="relative block aspect-video w-full overflow-hidden bg-[#141418]"
+        className="relative block aspect-video w-full overflow-hidden bg-gradient-to-br from-[#1C1C22] via-[#141418] to-[#2B0A0D]"
       >
-        <Image
-          src={course.image}
-          alt={course.title}
-          fill
-          unoptimized
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
+        {course.image ? (
+          <Image
+            src={course.image}
+            alt={course.title}
+            fill
+            unoptimized
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center px-4 text-center">
+            <span className="text-xs font-semibold tracking-wide text-white/70 line-clamp-2">
+              {course.title}
+            </span>
+          </div>
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
 
         <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-md bg-white/95 px-2 py-0.5 text-[11px] font-semibold text-[#111111] shadow-sm">

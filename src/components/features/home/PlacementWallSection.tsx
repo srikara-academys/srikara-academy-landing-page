@@ -6,7 +6,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Play, Quote, Star, X } from "lucide-react";
 import { SuccessStoriesCarousel } from "@/components/shared/SuccessStoriesCarousel";
 import { TestimonialCarousel } from "@/components/shared/TestimonialCarousel";
-import type { SuccessStory, Testimonial } from "@/types";
+import { SEED_VIDEO_STORIES } from "@/data/video-stories";
+import type { SuccessStory, Testimonial, VideoStory } from "@/types";
 
 const HIRING_PARTNERS = [
   { name: "Zoho", logo: "/images/hiring-partners/zoho.svg" },
@@ -23,47 +24,20 @@ const HIRING_PARTNERS = [
   { name: "Larsen & Toubro (L&T)", logo: "/images/hiring-partners/lt.svg" },
 ];
 
-const VIDEO_STORIES = [
-  {
-    id: "v1",
-    name: "Madhumitha S.",
-    role: "Accountant · ₹4.0 LPA",
-    track: "Zoho Books & Tally GST",
-    videoSrc: "/videos/testimonial-01.mp4",
-    quote:
-      "Practising real GST filings and Zoho Books ledgers every day gave me complete confidence in my first interview.",
-  },
-  {
-    id: "v2",
-    name: "Bharath K.",
-    role: "Full Stack Developer · ₹5.5 LPA",
-    track: "Full Stack & AI",
-    videoSrc: "/videos/testimonial-02.mp4",
-    quote:
-      "After a career gap, daily coding reviews and mock interviews at Srikara helped me land a developer role in Coimbatore.",
-  },
-  {
-    id: "v3",
-    name: "Raksana M.",
-    role: "Accounts Executive · ₹3.5 LPA",
-    track: "Accounting & Taxation",
-    videoSrc: "/videos/testimonial-03.mp4",
-    quote:
-      "From resume building to final placement drives, the mentors guided me at every step.",
-  },
-];
-
 export function PlacementWallSection({
   stories,
+  videoStories,
   testimonials,
+  siteContent,
 }: {
   stories: SuccessStory[];
+  videoStories?: VideoStory[];
   testimonials: Testimonial[];
+  siteContent?: Record<string, string>;
 }) {
   const prefersReduced = useReducedMotion();
-  const [activeVideo, setActiveVideo] = React.useState<
-    (typeof VIDEO_STORIES)[number] | null
-  >(null);
+  const activeVideoStories = videoStories ?? SEED_VIDEO_STORIES;
+  const [activeVideo, setActiveVideo] = React.useState<VideoStory | null>(null);
 
   return (
     <section
@@ -124,67 +98,86 @@ export function PlacementWallSection({
         {/* Student Success Story Carousel */}
         {stories.length > 0 && (
           <div className="mt-12">
-            <SuccessStoriesCarousel stories={stories} />
+            <SuccessStoriesCarousel
+              stories={stories}
+              title={siteContent?.success_stories_title}
+              subtitle={siteContent?.success_stories_subtitle}
+            />
           </div>
         )}
 
         {/* Video Testimonial Highlights */}
-        <div className="mt-12">
-          <div className="mb-5 flex items-center justify-between">
-            <h3 className="text-lg font-extrabold text-[#111111]">
-              Video Stories & Graduate Reviews
-            </h3>
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#666666]">
-              <Star className="h-3.5 w-3.5 fill-[#F2B400] text-[#F2B400]" />
-              4.9/5 Student Rating
-            </span>
-          </div>
+        {activeVideoStories.length > 0 && (
+          <div className="mt-12">
+            <div className="mb-5 flex items-center justify-between">
+              <h3 className="text-lg font-extrabold text-[#111111]">
+                {siteContent?.video_stories_title ||
+                  "Video Stories & Graduate Reviews"}
+              </h3>
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#666666]">
+                <Star className="h-3.5 w-3.5 fill-[#F2B400] text-[#F2B400]" />
+                {siteContent?.student_rating_label || "4.9/5 Student Rating"}
+              </span>
+            </div>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {VIDEO_STORIES.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                onClick={() => setActiveVideo(v)}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E5E5E5] bg-[#111111] text-left text-white transition-all hover:-translate-y-1 hover:border-[#B5121B] hover:shadow-xl cursor-pointer"
-              >
-                <div className="relative aspect-video w-full overflow-hidden bg-black">
-                  <video
-                    src={`${v.videoSrc}#t=0.5`}
-                    preload="metadata"
-                    muted
-                    playsInline
-                    className="h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-black/20 to-transparent" />
-                  <span className="absolute left-3 top-3 rounded-full bg-[#111111]/85 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F2B400] backdrop-blur-sm">
-                    {v.track}
-                  </span>
-                  <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#B5121B] text-white shadow-lg transition-transform group-hover:scale-110">
-                    <Play className="h-5 w-5 fill-current ml-0.5" />
-                  </span>
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between p-5">
-                  <p className="text-sm leading-relaxed text-white/85">
-                    &ldquo;{v.quote}&rdquo;
-                  </p>
-                  <div className="mt-4 border-t border-white/10 pt-3 flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-bold text-white">{v.name}</p>
-                      <p className="text-xs font-semibold text-[#F2B400]">
-                        {v.role}
-                      </p>
-                    </div>
-                    <span className="text-xs font-semibold text-white/75 group-hover:text-white">
-                      Watch Video →
-                    </span>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {activeVideoStories.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  onClick={() => {
+                    if (v.videoSrc) setActiveVideo(v);
+                  }}
+                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#E5E5E5] bg-[#111111] text-left text-white transition-all hover:-translate-y-1 hover:border-[#B5121B] hover:shadow-xl cursor-pointer"
+                >
+                  <div className="relative aspect-video w-full overflow-hidden bg-black">
+                    {v.videoSrc ? (
+                      <video
+                        src={`${v.videoSrc}#t=0.5`}
+                        preload="metadata"
+                        muted
+                        playsInline
+                        className="h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : null}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-black/20 to-transparent" />
+                    {v.track ? (
+                      <span className="absolute left-3 top-3 rounded-full bg-[#111111]/85 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#F2B400] backdrop-blur-sm">
+                        {v.track}
+                      </span>
+                    ) : null}
+                    {v.videoSrc ? (
+                      <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#B5121B] text-white shadow-lg transition-transform group-hover:scale-110">
+                        <Play className="h-5 w-5 fill-current ml-0.5" />
+                      </span>
+                    ) : null}
                   </div>
-                </div>
-              </button>
-            ))}
+
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <p className="text-sm leading-relaxed text-white/85">
+                      &ldquo;{v.quote}&rdquo;
+                    </p>
+                    <div className="mt-4 border-t border-white/10 pt-3 flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-bold text-white">{v.name}</p>
+                        {v.role ? (
+                          <p className="text-xs font-semibold text-[#F2B400]">
+                            {v.role}
+                          </p>
+                        ) : null}
+                      </div>
+                      {v.videoSrc ? (
+                        <span className="text-xs font-semibold text-white/75 group-hover:text-white">
+                          Watch Video →
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Existing DB Testimonials */}
         {testimonials.length > 0 && (

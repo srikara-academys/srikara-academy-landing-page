@@ -12,10 +12,12 @@ import {
 } from "@/components/features/home";
 import { CtaBanner } from "@/components/shared/CtaBanner";
 import {
+  getCategories,
   getCourses,
   getSiteContentMap,
   getSuccessStories,
   getTestimonials,
+  getVideoStories,
 } from "@/lib/db/academy-db";
 import { buildCourseJsonLd, buildPageMetadata } from "@/config/seo";
 
@@ -29,10 +31,12 @@ export const metadata = buildPageMetadata({
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [courses, stories, testimonials, siteContent] =
+  const [categories, courses, stories, videoStories, testimonials, siteContent] =
     await Promise.all([
+      getCategories(),
       getCourses({ publishedOnly: true }),
       getSuccessStories(true),
+      getVideoStories(true),
       getTestimonials(true),
       getSiteContentMap(),
     ]);
@@ -59,12 +63,20 @@ export default async function HomePage() {
 
       {/* 1. Hero Section */}
       <HeroSection
+        headline={siteContent.hero_headline}
         subheadline={siteContent.hero_subheadline}
         stories={stories}
       />
 
       {/* 2. Course Categories (Interactive 3D Tilt + Filter Bar + Enrol/Syllabus) */}
-      <CourseCategoriesShowcase featuredCourses={featuredCourses} />
+      <CourseCategoriesShowcase
+        featuredCourses={featuredCourses}
+        categories={categories}
+        eyebrow={siteContent.categories_section_eyebrow}
+        heading={siteContent.categories_section_title}
+        subtitle={siteContent.categories_section_subtitle}
+        allFilterLabel={siteContent.categories_filter_all_label}
+      />
 
       {/* 3. Why Srikara (Bento Grid + Micro-Animations) */}
       <WhyChooseSection />
@@ -76,7 +88,12 @@ export default async function HomePage() {
       <ZohoSpotlightSection />
 
       {/* 6. Placement Wall (Logo Marquee + Success Carousel + Video Testimonials) */}
-      <PlacementWallSection stories={stories} testimonials={testimonials} />
+      <PlacementWallSection
+        stories={stories}
+        videoStories={videoStories}
+        testimonials={testimonials}
+        siteContent={siteContent}
+      />
 
       {/* 7. Instructors (Flip/Expand Mentor Cards) */}
       <InstructorsSection />
