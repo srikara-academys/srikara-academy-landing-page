@@ -36,7 +36,9 @@ export default async function StudentSuccessPage() {
             ]}
           />
           <div className="max-w-3xl space-y-4">
-            <Badge variant="gold">Verified Learner Outcomes</Badge>
+            <Badge variant="gold" className="text-[#F2B400]">
+              Verified Learner Outcomes
+            </Badge>
             <h1 className="heading-1 text-white">
               Student Success Stories
             </h1>

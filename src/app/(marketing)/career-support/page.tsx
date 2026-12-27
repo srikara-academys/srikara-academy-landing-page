@@ -95,7 +95,9 @@ export default function CareerSupportPage() {
 
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7 space-y-5">
-              <Badge variant="gold">Career Development Support</Badge>
+              <Badge variant="gold" className="text-[#F2B400]">
+                Career Development Support
+              </Badge>
               <h1 className="heading-1 text-white">
                 Structured Preparation for Real Career Transitions
               </h1>

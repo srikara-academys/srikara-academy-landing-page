@@ -7,7 +7,6 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { SrikaraChatbot } from "@/components/features/chatbot/SrikaraChatbot";
 import {
-  CustomCursor,
   LenisSmoothScroll,
   ScrollProgressBar,
 } from "@/components/ui/MotionPrimitives";
@@ -35,7 +34,6 @@ export function SiteChrome({
     <div className="flex min-h-screen flex-col bg-white pb-14 text-[#111111] lg:pb-0">
       <LenisSmoothScroll />
       <ScrollProgressBar />
-      <CustomCursor />
       <AnnouncementBar text={announcementText} />
       <Header categories={categories} courses={courses} />
       <main id="main-content" className="flex-1">

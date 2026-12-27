@@ -147,9 +147,8 @@ export function HeroSection({
               initial={prefersReduced ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
-              className="inline-flex items-center gap-2 rounded-full border border-[#B5121B]/20 bg-white px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B5121B] shadow-2xs"
+              className="inline-flex items-center rounded-full border border-[#B5121B]/20 bg-white px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B5121B] shadow-2xs"
             >
-              <span className="h-2 w-2 rounded-full bg-[#B5121B]" />
               <span>Professional Training &amp; Placement Academy</span>
             </motion.div>
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Award, Sparkles } from "lucide-react";
+import { Award } from "lucide-react";
 import { ACADEMY_INFO } from "@/config/brand";
 
 export function AnnouncementBar({ text }: { text?: string }) {
@@ -13,8 +13,7 @@ export function AnnouncementBar({ text }: { text?: string }) {
   return (
     <div className="relative overflow-hidden border-b border-white/10 bg-[#111111] py-1.5 text-xs text-white">
       <div className="container-page flex items-center gap-3">
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#B5121B] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-          <Sparkles className="h-3 w-3 text-[#F2B400]" />
+        <span className="inline-flex shrink-0 items-center rounded-full bg-[#B5121B] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
           Admissions Open
         </span>
 
