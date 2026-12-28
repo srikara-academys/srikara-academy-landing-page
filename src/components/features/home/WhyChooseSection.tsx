@@ -134,10 +134,10 @@ export function WhyChooseSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, delay: 0.14 }}
-            className="group flex flex-col justify-between rounded-3xl border border-[#E5E5E5] bg-white p-6 shadow-xs transition-all hover:-translate-y-1 hover:border-[#B5121B]/40 hover:shadow-md md:col-span-4"
+            className="group flex flex-col justify-between rounded-3xl border border-[#F2B400]/45 bg-[#FDF6E3] p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[#F2B400] hover:shadow-md active:translate-y-0 active:border-[#F2B400] active:bg-[#FBEFC9] md:col-span-4"
           >
             <div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#B5121B]/10 text-[#B5121B] transition-colors group-hover:bg-[#B5121B] group-hover:text-white">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#B5121B] shadow-xs transition-colors group-hover:bg-[#B5121B] group-hover:text-white">
                 <Briefcase className="h-5 w-5" />
               </div>
               <h3 className="mt-4 text-lg font-extrabold text-[#111111]">
@@ -156,7 +156,7 @@ export function WhyChooseSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, delay: 0.2 }}
-            className="group flex flex-col justify-between rounded-3xl border border-[#F2B400]/45 bg-[#F2B400]/10 p-6 transition-all hover:-translate-y-1 hover:shadow-md md:col-span-4"
+            className="group flex flex-col justify-between rounded-3xl border border-[#E5E5E5] bg-white p-6 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:border-[#B5121B]/40 hover:shadow-md active:translate-y-0 active:border-[#B5121B]/50 active:bg-[#FAFAFA] md:col-span-4"
           >
             <div>
               <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#111111] text-[#F2B400]">
@@ -165,7 +165,7 @@ export function WhyChooseSection() {
               <h3 className="mt-4 text-lg font-extrabold text-[#111111]">
                 Official Certifications
               </h3>
-              <p className="mt-1.5 text-sm text-[#292929]">
+              <p className="mt-1.5 text-sm text-[#666666]">
                 Industry-recognized credentials including Official Zoho Books
                 Partner training & verified project certificates.
               </p>
@@ -178,14 +178,14 @@ export function WhyChooseSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.45, delay: 0.26 }}
-            className="group flex flex-col justify-between rounded-3xl border border-[#E5E5E5] bg-white p-6 shadow-xs transition-all hover:-translate-y-1 hover:border-[#B5121B]/40 hover:shadow-md md:col-span-4"
+            className="group flex flex-col justify-between rounded-3xl border border-[#F2B400]/45 bg-[#FDF6E3] p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[#F2B400] hover:shadow-md active:translate-y-0 active:border-[#F2B400] active:bg-[#FBEFC9] md:col-span-4"
           >
             <div>
               <div className="flex items-center gap-2">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#111111]/8 text-[#111111] group-hover:bg-[#111111] group-hover:text-[#F2B400] transition-colors">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#111111] shadow-xs group-hover:bg-[#111111] group-hover:text-[#F2B400] transition-colors">
                   <Code2 className="h-5 w-5" />
                 </span>
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#B5121B]/10 text-[#B5121B]">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#B5121B] shadow-xs">
                   <MessageSquareCheck className="h-5 w-5" />
                 </span>
               </div>

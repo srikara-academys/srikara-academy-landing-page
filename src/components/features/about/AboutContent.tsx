@@ -245,9 +245,10 @@ export function AboutContent() {
               return (
                 <div
                   key={val.title}
-                  className="rounded-2xl border border-[#EAEAEA] bg-white p-5 shadow-xs transition-shadow hover:shadow-md"
+                  tabIndex={0}
+                  className="group rounded-2xl border border-[#EAEAEA] bg-white p-5 shadow-xs outline-none transition-all duration-200 hover:-translate-y-1 hover:border-[#B5121B]/40 hover:shadow-md focus:border-[#B5121B] active:border-[#B5121B]/60"
                 >
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2F2] text-[#B5121B]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2F2] text-[#B5121B] transition-colors group-hover:bg-[#B5121B] group-hover:text-white group-focus:bg-[#B5121B] group-focus:text-white">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="mt-4 text-base font-bold text-[#111111]">
@@ -285,17 +286,18 @@ export function AboutContent() {
               return (
                 <div
                   key={m.step}
-                  className="relative overflow-hidden rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] p-5 pt-6"
+                  tabIndex={0}
+                  className="group relative overflow-hidden rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] p-5 pt-6 outline-none transition-all duration-200 hover:-translate-y-1 hover:border-[#B5121B]/35 hover:bg-white hover:shadow-md focus:border-[#B5121B] focus:bg-white active:bg-white"
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-1 bg-[#B5121B]"
+                    className="absolute inset-x-0 top-0 h-1 origin-left bg-[#B5121B] transition-all duration-300 group-hover:h-1.5 group-hover:bg-[#F2B400]"
                   />
                   <div className="flex items-center justify-between">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FDF2F2] text-[#B5121B]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FDF2F2] text-[#B5121B] transition-colors group-hover:bg-[#B5121B] group-hover:text-white group-focus:bg-[#B5121B] group-focus:text-white">
                       <Icon className="h-4 w-4" />
                     </span>
-                    <span className="text-xs font-extrabold text-[#999999]">
+                    <span className="text-xs font-extrabold text-[#999999] transition-colors group-hover:text-[#B5121B]">
                       {m.step}
                     </span>
                   </div>
@@ -332,10 +334,11 @@ export function AboutContent() {
             {ABOUT_FACULTY_TRACKS.map((track) => (
               <div
                 key={track.domain}
-                className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.05] p-6"
+                tabIndex={0}
+                className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.05] p-6 outline-none transition-all duration-200 hover:-translate-y-1 hover:border-[#F2B400]/60 hover:bg-white/[0.09] focus:border-[#F2B400] active:border-[#F2B400]/70"
               >
                 <div>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2B400] text-[#111111]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2B400] text-[#111111] transition-transform group-hover:scale-105">
                     <GraduationCap className="h-5 w-5" />
                   </div>
                   <h3 className="mt-4 text-lg font-bold text-white">

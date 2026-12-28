@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   CheckCircle2,
   Clock,
@@ -15,6 +16,15 @@ import { ACADEMY_INFO } from "@/config/brand";
 import type { CourseCategory } from "@/types";
 
 export function Footer({ categories }: { categories: CourseCategory[] }) {
+  const pathname = usePathname();
+  // Visible hover/focus highlight, plus a marker for the page you are on.
+  const footerLink = (href: string, extra = "") => {
+    const active = pathname === href;
+    return {
+      "aria-current": active ? ("page" as const) : undefined,
+      className: `footer-link${active ? " is-active" : ""}${extra ? ` ${extra}` : ""}`,
+    };
+  };
   // Newsletter state
   const [newsletterEmail, setNewsletterEmail] = React.useState("");
   const [newsletterDone, setNewsletterDone] = React.useState(false);
@@ -148,7 +158,7 @@ export function Footer({ categories }: { categories: CourseCategory[] }) {
               <li>
                 <Link
                   href="/courses"
-                  className="font-medium text-white transition-colors hover:text-[#F2B400]"
+                  {...footerLink("/courses", "font-medium text-white")}
                 >
                   All Training Programmes
                 </Link>
@@ -157,7 +167,7 @@ export function Footer({ categories }: { categories: CourseCategory[] }) {
                 <li key={cat.id}>
                   <Link
                     href={`/courses/${cat.slug}`}
-                    className="transition-colors hover:text-white"
+                    {...footerLink(`/courses/${cat.slug}`)}
                   >
                     {cat.name}
                   </Link>
@@ -174,14 +184,14 @@ export function Footer({ categories }: { categories: CourseCategory[] }) {
             <div className="mt-2 h-0.5 w-8 bg-[#B5121B]" />
             <ul className="mt-4 space-y-2.5 text-sm text-white/75">
               <li>
-                <Link href="/about" className="transition-colors hover:text-white">
+                <Link href="/about" {...footerLink("/about")}>
                   About Us
                 </Link>
               </li>
               <li>
                 <Link
                   href="/career-support"
-                  className="transition-colors hover:text-white"
+                  {...footerLink("/career-support")}
                 >
                   Career Support
                 </Link>
@@ -189,7 +199,7 @@ export function Footer({ categories }: { categories: CourseCategory[] }) {
               <li>
                 <Link
                   href="/student-success"
-                  className="transition-colors hover:text-white"
+                  {...footerLink("/student-success")}
                 >
                   Student Success
                 </Link>
@@ -197,7 +207,7 @@ export function Footer({ categories }: { categories: CourseCategory[] }) {
               <li>
                 <Link
                   href="/corporate-training"
-                  className="transition-colors hover:text-white"
+                  {...footerLink("/corporate-training")}
                 >
                   Corporate Training
                 </Link>
@@ -205,7 +215,7 @@ export function Footer({ categories }: { categories: CourseCategory[] }) {
               <li>
                 <Link
                   href="/college-partnerships"
-                  className="transition-colors hover:text-white"
+                  {...footerLink("/college-partnerships")}
                 >
                   College Partnerships
                 </Link>
@@ -213,7 +223,7 @@ export function Footer({ categories }: { categories: CourseCategory[] }) {
               <li>
                 <Link
                   href="/resources"
-                  className="transition-colors hover:text-white"
+                  {...footerLink("/resources")}
                 >
                   Resources & Blog
                 </Link>
@@ -242,7 +252,7 @@ export function Footer({ categories }: { categories: CourseCategory[] }) {
                   href={ACADEMY_INFO.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="leading-relaxed transition-colors hover:text-white"
+                  className="leading-relaxed transition-colors hover:text-[#F2B400]"
                 >
                   {ACADEMY_INFO.fullAddress}
                 </a>
@@ -251,7 +261,7 @@ export function Footer({ categories }: { categories: CourseCategory[] }) {
                 <Phone className="h-4 w-4 shrink-0 text-[#F2B400]" />
                 <a
                   href={ACADEMY_INFO.phoneHref}
-                  className="font-medium transition-colors hover:text-white"
+                  className="font-medium transition-colors hover:text-[#F2B400]"
                 >
                   {ACADEMY_INFO.phoneDisplay}
                 </a>
@@ -260,7 +270,7 @@ export function Footer({ categories }: { categories: CourseCategory[] }) {
                 <Mail className="h-4 w-4 shrink-0 text-[#F2B400]" />
                 <a
                   href={`mailto:${ACADEMY_INFO.email}`}
-                  className="transition-colors hover:text-white"
+                  className="transition-colors hover:text-[#F2B400]"
                 >
                   {ACADEMY_INFO.email}
                 </a>
@@ -344,19 +354,19 @@ export function Footer({ categories }: { categories: CourseCategory[] }) {
           <div className="flex flex-wrap items-center gap-4">
             <Link
               href="/privacy-policy"
-              className="transition-colors hover:text-white"
+              {...footerLink("/privacy-policy")}
             >
               Privacy Policy
             </Link>
             <Link
               href="/terms-and-conditions"
-              className="transition-colors hover:text-white"
+              {...footerLink("/terms-and-conditions")}
             >
               Terms & Conditions
             </Link>
             <Link
               href="/refund-cancellation-policy"
-              className="transition-colors hover:text-white"
+              {...footerLink("/refund-cancellation-policy")}
             >
               Refund & Cancellation Policy
             </Link>

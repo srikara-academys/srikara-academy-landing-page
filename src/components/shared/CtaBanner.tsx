@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, CalendarCheck, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarCheck, CheckCircle2 } from "lucide-react";
 
 const TRUST_HIGHLIGHTS = [
   "100% Free Demo Session",
@@ -68,8 +68,8 @@ export function CtaBanner({
           <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Left Content Column */}
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F2B400]">
-                <Sparkles className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#F2B400]">
+                <span className="signature-slash" aria-hidden="true" />
                 <span>Career Consultation</span>
               </div>
 

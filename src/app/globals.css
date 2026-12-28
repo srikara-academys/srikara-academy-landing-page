@@ -127,6 +127,59 @@ h4 {
   border-radius: 9999px;
 }
 
+/* Course detail hero: fine engineering-grid texture, fading toward the edges */
+.course-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: -1px -1px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 80% at 70% 30%, #000 30%, transparent 80%);
+  mask-image: radial-gradient(ellipse 70% 80% at 70% 30%, #000 30%, transparent 80%);
+}
+
+/* Course pages: sticky section nav + admissions card follow the site header,
+   which slides out of view on scroll-down (see Header.tsx). */
+.course-subnav {
+  top: 4rem;
+  transition: top 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.course-aside-sticky {
+  top: 140px;
+  transition: top 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1024px) {
+  .course-subnav {
+    top: 72px;
+  }
+  .course-aside-sticky {
+    top: 148px;
+  }
+}
+html[data-header-hidden="true"] .course-subnav {
+  top: 0;
+}
+html[data-header-hidden="true"] .course-aside-sticky {
+  top: 80px;
+}
+
+/* Gentle float for hero backdrop artefacts */
+@keyframes course-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.course-float {
+  animation: course-float 7s ease-in-out infinite;
+}
+.course-float-delayed {
+  animation: course-float 8s ease-in-out 1.2s infinite;
+}
+
 /* Marquee & ticker animations */
 @keyframes ticker-scroll {
   0% {
@@ -159,10 +212,66 @@ h4 {
 
 @media (prefers-reduced-motion: reduce) {
   .animate-ticker,
-  .animate-marquee {
+  .animate-marquee,
+  .course-float,
+  .course-float-delayed {
     animation: none;
+  }
+  .course-subnav,
+  .course-aside-sticky {
+    transition: none;
   }
   html {
     scroll-behavior: auto;
   }
 }
+
+/* Footer links: clear hover/tap highlight (gold + drawn underline) and a
+   persistent marker for the current page. */
+.footer-link {
+  background-image: linear-gradient(#F2B400, #F2B400);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  padding-bottom: 2px;
+  transition: color 0.2s ease, background-size 0.25s ease;
+}
+.footer-link:hover,
+.footer-link:focus-visible,
+.footer-link:active {
+  color: #F2B400;
+  background-size: 100% 1px;
+}
+.footer-link:focus-visible {
+  outline: 2px solid #F2B400;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+.footer-link.is-active {
+  color: #ffffff;
+  font-weight: 600;
+  background-size: 100% 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-link { transition: none; }
+}
+
+/* Chat assistant typing indicator */
+@keyframes chat-typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+.chat-typing-dot { animation: chat-typing 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .chat-typing-dot { animation: none; opacity: 0.7; }
+}
+
+/* Chat assistant: slim, quiet scrollbar */
+.chat-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #D4D4D4 transparent;
+}
+.chat-scroll::-webkit-scrollbar { width: 6px; }
+.chat-scroll::-webkit-scrollbar-track { background: transparent; }
+.chat-scroll::-webkit-scrollbar-thumb { background: #D4D4D4; border-radius: 999px; }
+.chat-scroll::-webkit-scrollbar-thumb:hover { background: #B5B5B5; }

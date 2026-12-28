@@ -15,7 +15,6 @@ import {
   Search,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   X,
 } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
@@ -192,7 +191,6 @@ export function CareersClient({ initialData, courses }: CareersClientProps) {
           {/* Course-Based Quick Recommendation Bar */}
           <div className="flex flex-wrap items-center gap-2 border-t border-[#EAEAEA] pt-5">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#292929] mr-1">
-              <Sparkles className="h-3.5 w-3.5 text-[#B5121B]" />
               Match by your course:
             </span>
             <button

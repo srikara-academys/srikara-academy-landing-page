@@ -70,6 +70,13 @@ export function Header({
     lastYRef.current = latest;
   });
 
+  // Expose the header's visibility so page-level sticky bars (e.g. the course
+  // section nav) can slide up with it instead of leaving a gap.
+  const effectivelyHidden = hidden && !prefersReduced;
+  React.useEffect(() => {
+    document.documentElement.dataset.headerHidden = String(effectivelyHidden);
+  }, [effectivelyHidden]);
+
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 

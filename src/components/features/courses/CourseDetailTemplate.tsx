@@ -5,36 +5,57 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  Award,
-  BookOpen,
+  ArrowUpRight,
+  BadgeCheck,
   Briefcase,
-  CheckCircle2,
+  Check,
   ChevronDown,
   Clock,
-  Code2,
-  FileCheck2,
+  FileText,
   FolderGit2,
   GraduationCap,
+  Handshake,
   Laptop,
   Layers,
-  PlayCircle,
+  Mail,
+  MapPin,
+  MessagesSquare,
+  Minus,
+  Phone,
+  Plus,
+  Quote,
   ShieldCheck,
-  Sparkles,
   Star,
-  Wrench,
 } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import { EnquiryForm } from "@/components/shared/EnquiryForm";
 import { buildCourseJsonLd } from "@/config/seo";
+import { ACADEMY_INFO } from "@/config/brand";
 import type { Course, CourseCategory } from "@/types";
+import {
+  collectStackLogos,
+  effectiveTools,
+  resolveTool,
+  type ToolLogo,
+} from "./tool-logos";
+import { Collapse, Reveal, Stagger, StaggerItem } from "./course-motion";
+import {
+  CourseHeroArtefact,
+  CourseHeroPhoto,
+  detectCourseTheme,
+} from "./CourseHeroBackdrop";
+
+/* -------------------------------------------------------------------------- */
+/*  Static content                                                            */
+/* -------------------------------------------------------------------------- */
 
 const HIRING_LOGOS = [
-  { name: "TCS", src: "/images/tcs.svg" },
-  { name: "Infosys", src: "/images/infosys.svg" },
-  { name: "Zoho", src: "/images/zoho.svg" },
-  { name: "Cognizant", src: "/images/cognizant.svg" },
-  { name: "Accenture", src: "/images/accenture.svg" },
-  { name: "HCLTech", src: "/images/hcltech.svg" },
+  { name: "TCS", src: "/images/hiring-partners/tcs.svg" },
+  { name: "Infosys", src: "/images/hiring-partners/infosys.svg" },
+  { name: "Zoho", src: "/images/hiring-partners/zoho.svg" },
+  { name: "Cognizant", src: "/images/hiring-partners/cognizant.svg" },
+  { name: "Accenture", src: "/images/hiring-partners/accenture.svg" },
+  { name: "HCLTech", src: "/images/hiring-partners/hcltech.svg" },
 ];
 
 const LEARNER_GAINS = [
@@ -58,14 +79,142 @@ const LEARNER_GAINS = [
   },
 ];
 
-const SUBNAV_LINKS = [
-  { label: "Course Overview", href: "#overview" },
-  { label: "Syllabus", href: "#syllabus" },
-  { label: "Projects & Tools", href: "#projects-tools" },
-  { label: "Certification", href: "#certification" },
-  { label: "FAQs", href: "#faqs" },
-  { label: "Enquire Now", href: "#course-enquiry" },
+const CAREER_SUPPORT = [
+  {
+    icon: FileText,
+    title: "Resume & LinkedIn guidance",
+    desc: "ATS-friendly resumes that lead with your projects and tools.",
+  },
+  {
+    icon: MessagesSquare,
+    title: "Technical & HR mock rounds",
+    desc: "Realistic interviews with feedback on gaps to close.",
+  },
+  {
+    icon: FolderGit2,
+    title: "Portfolio review",
+    desc: "Project documentation polished for recruiters.",
+  },
+  {
+    icon: Handshake,
+    title: "Placement assistance",
+    desc: "Interview readiness and opportunity sharing.",
+  },
 ];
+
+const CERT_POINTS = [
+  {
+    title: "Proof of practical work",
+    desc: "Issued after practical assessments and a capstone review, not attendance alone.",
+  },
+  {
+    title: "Resume & LinkedIn ready",
+    desc: "Add it to your CV and professional profile alongside your project links.",
+  },
+  {
+    title: "Backed by live assessments",
+    desc: "Evaluated on assignments, hands-on labs and mock interview performance.",
+  },
+];
+
+/* -------------------------------------------------------------------------- */
+/*  Small building blocks                                                     */
+/* -------------------------------------------------------------------------- */
+
+function LogoTile({
+  logo,
+  size = "md",
+  className = "",
+}: {
+  logo: ToolLogo;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}) {
+  const box =
+    size === "sm" ? "h-8 w-8 p-1.5" : size === "lg" ? "h-12 w-12 p-2.5" : "h-10 w-10 p-2";
+  return (
+    <span
+      title={logo.name}
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-lg border border-[#E7E5E1] bg-white ${box} ${className}`}
+    >
+      <Image
+        src={logo.src}
+        alt={logo.name}
+        width={40}
+        height={40}
+        unoptimized
+        className="h-full w-full object-contain"
+      />
+    </span>
+  );
+}
+
+function SectionHeading({
+  index,
+  eyebrow,
+  title,
+  description,
+  action,
+  tone = "light",
+}: {
+  index?: string;
+  eyebrow: string;
+  title: string;
+  description?: React.ReactNode;
+  action?: React.ReactNode;
+  tone?: "light" | "dark";
+}) {
+  const dark = tone === "dark";
+  return (
+    <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="max-w-2xl space-y-3">
+        <p
+          className={`flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.14em] ${
+            dark ? "text-[#F2B400]" : "text-[#B5121B]"
+          }`}
+        >
+          {index && (
+            <span className="font-mono text-[11px] tracking-normal opacity-80">
+              {index}
+            </span>
+          )}
+          <span
+            aria-hidden="true"
+            className={`h-px w-6 ${dark ? "bg-[#F2B400]/60" : "bg-[#B5121B]/50"}`}
+          />
+          {eyebrow}
+        </p>
+        <h2 className={`heading-2 text-balance ${dark ? "text-white" : "text-[#111111]"}`}>
+          {title}
+        </h2>
+        {description && (
+          <p
+            className={`text-[15px] leading-relaxed ${
+              dark ? "text-white/70" : "text-[#5C5C5C]"
+            }`}
+          >
+            {description}
+          </p>
+        )}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </Reveal>
+  );
+}
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Template                                                                  */
+/* -------------------------------------------------------------------------- */
 
 export function CourseDetailTemplate({
   course,
@@ -81,6 +230,7 @@ export function CourseDetailTemplate({
   const courseJsonLd = buildCourseJsonLd(course);
   const [expandedModules, setExpandedModules] = React.useState<number[]>([0]);
   const [openFaqIdx, setOpenFaqIdx] = React.useState<number | null>(0);
+  const [activeSection, setActiveSection] = React.useState<string>("overview");
 
   const modeLabels = course.trainingModes.map((m) =>
     m === "CLASSROOM"
@@ -94,6 +244,37 @@ export function CourseDetailTemplate({
     () => [...course.modules].sort((a, b) => a.sortOrder - b.sortOrder),
     [course.modules]
   );
+  const topicCount = sortedModules.reduce((n, m) => n + m.topics.length, 0);
+
+  const heroTheme = detectCourseTheme({
+    title: course.title,
+    slug: course.slug,
+    category: category?.name,
+  });
+
+  const displayTools = React.useMemo(
+    () => effectiveTools(course),
+    [course]
+  );
+  const resolvedTools = React.useMemo(
+    () => displayTools.map(resolveTool),
+    [displayTools]
+  );
+  const stackLogos = React.useMemo(
+    () => collectStackLogos(displayTools, 7),
+    [displayTools]
+  );
+
+  const curriculumSummary =
+    sortedModules.length > 0
+      ? `${sortedModules.length} Modules · ${
+          course.projects.length > 0
+            ? `${course.projects.length}+ Projects`
+            : "Live Labs"
+        }`
+      : "Live Labs";
+
+  const demoHref = `/book-demo?course=${encodeURIComponent(course.title)}`;
 
   const allExpanded =
     sortedModules.length > 0 && expandedModules.length === sortedModules.length;
@@ -105,10 +286,64 @@ export function CourseDetailTemplate({
   };
 
   const toggleExpandAll = () => {
-    setExpandedModules(
-      allExpanded ? [] : sortedModules.map((_, idx) => idx)
-    );
+    setExpandedModules(allExpanded ? [] : sortedModules.map((_, idx) => idx));
   };
+
+  const hasToolsOrProjects =
+    displayTools.length > 0 || course.projects.length > 0;
+
+  // Editorial section numbers follow only the sections that actually render.
+  const sectionNumber = (() => {
+    const order = [
+      "overview",
+      ...(sortedModules.length > 0 ? ["syllabus"] : []),
+      ...(displayTools.length > 0 ? ["tools"] : []),
+      ...(course.projects.length > 0 ? ["projects"] : []),
+      "careers",
+    ];
+    return (key: string) =>
+      String(order.indexOf(key) + 1).padStart(2, "0");
+  })();
+
+  const subnavLinks = React.useMemo(
+    () =>
+      [
+        { label: "Overview", id: "overview", show: true },
+        { label: "Curriculum", id: "syllabus", show: sortedModules.length > 0 },
+        { label: "Tools & Projects", id: "projects-tools", show: hasToolsOrProjects },
+        { label: "Careers", id: "careers", show: true },
+        { label: "Certification", id: "certification", show: true },
+        { label: "FAQs", id: "faqs", show: true },
+      ].filter((l) => l.show),
+    [sortedModules.length, hasToolsOrProjects]
+  );
+
+  // Scroll-spy for the sticky section navigation.
+  React.useEffect(() => {
+    const els = subnavLinks
+      .map((l) => document.getElementById(l.id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (els.length === 0 || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActiveSection(visible[0].target.id);
+      },
+      { rootMargin: "-140px 0px -55% 0px", threshold: 0 }
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [subnavLinks]);
+
+  const facts = [
+    { icon: Clock, label: "Duration", value: course.duration },
+    { icon: GraduationCap, label: "Skill Level", value: course.level },
+    { icon: Laptop, label: "Training Mode", value: modeLabels.join(" · ") },
+    { icon: Layers, label: "Curriculum", value: curriculumSummary },
+  ];
 
   return (
     <div className="bg-white">
@@ -117,20 +352,17 @@ export function CourseDetailTemplate({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
       />
 
-      {/* =====================================================================
-          1. DARK HERO SECTION + 4-COLUMN STATS BAR (Matches Reference Top)
-         ===================================================================== */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0F0E15] via-[#1A1625] to-[#111111] pb-12 pt-8 text-white md:pb-16 md:pt-10">
+      {/* ===================================================================
+          1. HERO
+         =================================================================== */}
+      <section className="course-hero relative overflow-hidden bg-[#111111] pb-24 pt-8 text-white md:pb-28 md:pt-10 lg:min-h-[600px]">
+        <CourseHeroPhoto theme={heroTheme} />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/3 h-80 w-80 rounded-full bg-[#B5121B]/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-1/4 h-64 w-64 rounded-full bg-[#F2B400]/10 blur-3xl"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[3px] bg-[#B5121B]"
         />
 
-        <div className="container-page relative z-10 space-y-8">
+        <div className="container-page relative z-10 space-y-10">
           <Breadcrumb
             light
             items={[
@@ -143,529 +375,669 @@ export function CourseDetailTemplate({
             ]}
           />
 
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            {/* Left Details */}
-            <div className="lg:col-span-7 space-y-5">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+            <div className="space-y-6 lg:col-span-7">
               {category && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1 text-xs font-semibold text-[#F2B400]">
-                  <Sparkles className="h-3.5 w-3.5" />
+                <Reveal as="p" y={10} className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#F2B400]">
+                  <span aria-hidden="true" className="signature-slash" />
                   {category.name}
-                </span>
+                </Reveal>
               )}
 
-              <h1 className="heading-1 text-white">{course.title}</h1>
+              <Reveal delay={0.06}>
+                <h1 className="heading-1 max-w-3xl text-balance text-white">{course.title}</h1>
+              </Reveal>
 
-              <p className="max-w-2xl text-sm md:text-base leading-relaxed text-white/80">
+              <Reveal as="p" delay={0.12} className="max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">
                 {course.subtitle || course.shortDescription}
-              </p>
+              </Reveal>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a
-                  href="#course-enquiry"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#B5121B] px-6 py-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#8F0010]"
-                >
-                  Enquire / Book Free Demo
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-                <Link
-                  href="/courses"
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/[0.05] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-[#111111]"
-                >
-                  Browse All Courses
-                </Link>
-              </div>
+              <Reveal delay={0.18} className="space-y-4 pt-1">
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href="#course-enquiry"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-6 py-3.5 text-sm font-semibold text-white transition-[background-color,transform] hover:-translate-y-0.5 hover:bg-[#8F0010] sm:w-auto"
+                  >
+                    Enquire / Book Free Demo
+                    <ArrowRight className="h-4 w-4" />
+                  </a>
+                  <Link
+                    href="/courses"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/[0.04] px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-white hover:bg-white hover:text-[#111111] sm:w-auto"
+                  >
+                    Browse All Courses
+                  </Link>
+                </div>
+                <p className="flex items-start gap-2 text-xs leading-relaxed text-white/65">
+                  <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#F2B400]" />
+                  Admissions open · Weekday &amp; weekend batches · Coimbatore + Live Online
+                </p>
+              </Reveal>
+
+              {stackLogos.length > 0 && (
+                <div className="flex flex-col gap-3 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:gap-5">
+                  <Reveal as="p" delay={0.24} y={8} className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">
+                    Tools you&rsquo;ll work with
+                  </Reveal>
+                  <Stagger onLoad stagger={0.05} className="flex flex-wrap items-center gap-2">
+                    {stackLogos.map((logo) => (
+                      <StaggerItem key={logo.src}>
+                        <LogoTile logo={logo} className="border-white/10 transition-transform hover:-translate-y-0.5" />
+                      </StaggerItem>
+                    ))}
+                  </Stagger>
+                </div>
+              )}
             </div>
 
-            {/* Right Course Banner Visual */}
-            <div className="lg:col-span-5">
-              <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1C1C22] via-[#141418] to-[#2B0A0D] shadow-2xl">
-                {course.image ? (
-                  <Image
-                    src={course.image}
-                    alt={course.title}
-                    fill
-                    priority
-                    unoptimized={course.image.startsWith("http")}
-                    sizes="(max-width: 1024px) 100vw, 42vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center p-6 text-center">
-                    <span className="text-sm font-semibold text-white/75">
-                      {course.title}
-                    </span>
+            <div className="hidden lg:col-span-5 lg:block">
+              <CourseHeroArtefact theme={heroTheme} title={course.title} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===================================================================
+          2. KEY FACTS (overlapping) + HIRING PARTNERS
+         =================================================================== */}
+      <section className="relative z-10 bg-white pb-10">
+        <div className="container-page">
+          <Reveal as="dl" delay={0.3} y={24} className="-mt-14 grid grid-cols-2 overflow-hidden rounded-2xl border border-[#E7E5E1] bg-white shadow-[0_18px_40px_-20px_rgba(17,17,17,0.25)] md:grid-cols-4">
+            {facts.map((f, i) => {
+              const Icon = f.icon;
+              return (
+                <div
+                  key={f.label}
+                  className={`flex items-start gap-3 p-4 md:p-6 ${
+                    i % 2 === 1 ? "border-l border-[#EFEDE9]" : ""
+                  } ${i > 1 ? "border-t border-[#EFEDE9] md:border-t-0" : ""} ${
+                    i === 2 ? "md:border-l" : ""
+                  }`}
+                >
+                  <Icon className="mt-0.5 h-[18px] w-[18px] shrink-0 text-[#B5121B]" strokeWidth={1.75} />
+                  <div className="min-w-0">
+                    <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A7A7A]">
+                      {f.label}
+                    </dt>
+                    <dd className="mt-1 text-sm font-semibold leading-snug text-[#111111] md:text-[15px]">
+                      {f.value}
+                    </dd>
                   </div>
-                )}
-              </div>
-            </div>
-          </div>
+                </div>
+              );
+            })}
+          </Reveal>
 
-          {/* Bottom 4-Column Stat Strip */}
-          <div className="grid grid-cols-2 gap-4 rounded-2xl border border-white/12 bg-white/[0.06] p-4 backdrop-blur-md md:grid-cols-4 md:p-5">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B5121B]/25 text-[#F2B400]">
-                <Clock className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-white/60">
-                  Duration
-                </p>
-                <p className="text-sm font-semibold text-white">
-                  {course.duration}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B5121B]/25 text-[#F2B400]">
-                <GraduationCap className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-white/60">
-                  Skill Level
-                </p>
-                <p className="text-sm font-semibold text-white">
-                  {course.level}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B5121B]/25 text-[#F2B400]">
-                <Laptop className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-white/60">
-                  Training Mode
-                </p>
-                <p className="text-sm font-semibold text-white">
-                  {modeLabels.join(" · ")}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B5121B]/25 text-[#F2B400]">
-                <Layers className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-[11px] uppercase tracking-wider text-white/60">
-                  Curriculum
-                </p>
-                <p className="text-sm font-semibold text-white">
-                  {sortedModules.length} Modules ·{" "}
-                  {course.projects.length > 0
-                    ? `${course.projects.length}+ Projects`
-                    : "Live Labs"}
-                </p>
-              </div>
-            </div>
+          <div className="mt-10 flex flex-col items-center gap-5 lg:flex-row lg:justify-between lg:gap-10">
+            <p className="shrink-0 text-center text-xs font-semibold uppercase tracking-[0.14em] text-[#7A7A7A] lg:text-left">
+              Our alumni work at
+            </p>
+            <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-5 lg:justify-end">
+              {HIRING_LOGOS.map((logo) => (
+                <li
+                  key={logo.name}
+                  className="relative h-7 w-24 opacity-60 grayscale transition hover:opacity-100 hover:grayscale-0"
+                >
+                  <Image
+                    src={logo.src}
+                    alt={logo.name}
+                    fill
+                    unoptimized
+                    sizes="96px"
+                    className="object-contain"
+                  />
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* =====================================================================
-          2. HIRING PARTNERS LOGO STRIP
-         ===================================================================== */}
-      <section className="border-b border-[#EAEAEA] bg-white py-8">
-        <div className="container-page space-y-5">
-          <p className="text-center text-xs md:text-sm font-semibold text-[#292929]">
-            Professionals &amp; Alumni Placed Across Leading Organizations
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-8 md:gap-12">
-            {HIRING_LOGOS.map((logo) => (
-              <div
-                key={logo.name}
-                className="relative h-7 w-22 opacity-80 grayscale transition hover:opacity-100 hover:grayscale-0"
-              >
-                <Image
-                  src={logo.src}
-                  alt={logo.name}
-                  fill
-                  sizes="88px"
-                  className="object-contain"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          3. COURSE SECTION SUB-NAVIGATION BAR
-         ===================================================================== */}
+      {/* ===================================================================
+          3. STICKY SECTION NAV
+         =================================================================== */}
       <nav
-        aria-label="Course Sections"
-        className="relative z-10 border-b border-white/10 bg-[#181622] text-white shadow-sm"
+        aria-label="Course sections"
+        className="course-subnav sticky z-30 border-y border-[#E7E5E1] bg-white shadow-[0_8px_16px_-14px_rgba(17,17,17,0.25)]"
       >
-        <div className="container-page flex items-center justify-start md:justify-center gap-2 overflow-x-auto py-2.5">
-          {SUBNAV_LINKS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="shrink-0 rounded-lg px-3.5 py-1.5 text-xs md:text-sm font-medium text-white/85 transition-colors hover:bg-white/10 hover:text-white"
-            >
-              {item.label}
-            </a>
-          ))}
+        <div className="container-page flex items-center justify-between gap-6">
+          <ul className="-mb-px flex items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {subnavLinks.map((item) => {
+              const active = activeSection === item.id;
+              return (
+                <li key={item.id} className="shrink-0">
+                  <a
+                    href={`#${item.id}`}
+                    aria-current={active ? "true" : undefined}
+                    className={`inline-block border-b-2 px-3 py-4 text-[13px] font-semibold transition-colors md:text-sm ${
+                      active
+                        ? "border-[#B5121B] text-[#111111]"
+                        : "border-transparent text-[#666666] hover:text-[#111111]"
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+          <a
+            href="#course-enquiry"
+            className="hidden shrink-0 items-center gap-1.5 rounded-lg bg-[#B5121B] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#8F0010] md:inline-flex"
+          >
+            Enquire Now
+          </a>
         </div>
       </nav>
 
-      {/* =====================================================================
-          4. COURSE OVERVIEW (Clean 2-Column Split)
-         ===================================================================== */}
-      <section id="overview" className="py-14 md:py-16 bg-white scroll-mt-28">
-        <div className="container-page space-y-8">
-          <div className="text-center space-y-2">
-            <h2 className="heading-2 text-[#111111]">Course Overview</h2>
-            <p className="text-sm text-[#666666] max-w-2xl mx-auto">
-              Structured, hands-on training designed for real-world job readiness in Coimbatore &amp; global tech/finance teams.
-            </p>
-          </div>
+      {/* ===================================================================
+          4. MAIN BODY — content column + sticky admissions card
+         =================================================================== */}
+      <div className="container-page grid grid-cols-1 gap-12 py-14 md:py-20 lg:grid-cols-12 lg:gap-14">
+        <div className="min-w-0 space-y-20 md:space-y-24 lg:col-span-8">
+          {/* ---------- Overview ---------- */}
+          <section id="overview" className="scroll-mt-36 space-y-10">
+            <SectionHeading index={sectionNumber("overview")} eyebrow="Overview" title="About this programme" />
 
-          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7 rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] p-6 md:p-8 space-y-5">
-              <p className="text-sm md:text-base leading-relaxed text-[#292929]">
-                {course.overview}
-              </p>
+            <p className="text-[17px] leading-8 text-[#292929]">{course.overview}</p>
 
-              {course.learningObjectives.length > 0 && (
-                <div className="space-y-3 pt-2 border-t border-[#EAEAEA]">
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-[#B5121B]">
-                    What You Will Master
-                  </h3>
-                  <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {course.learningObjectives.map((obj) => (
-                      <li
-                        key={obj}
-                        className="flex items-start gap-2.5 text-xs md:text-sm text-[#292929]"
-                      >
-                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#B5121B]" />
-                        <span>{obj}</span>
-                      </li>
-                    ))}
-                  </ul>
+            {course.stats && (
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[#E7E5E1] bg-[#E7E5E1] sm:grid-cols-4">
+                {[
+                  { label: "Learning hours", value: course.stats.hours },
+                  { label: "Chapters", value: course.stats.chapters },
+                  { label: "Assessments", value: course.stats.assessment },
+                  ...(course.stats.videos
+                    ? [{ label: "Video lessons", value: course.stats.videos }]
+                    : []),
+                ].map((s) => (
+                  <div key={s.label} className="bg-white p-4">
+                    <dd className="font-heading text-2xl font-bold text-[#111111]">{s.value}</dd>
+                    <dt className="mt-1 text-xs text-[#7A7A7A]">{s.label}</dt>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            {course.learningObjectives.length > 0 && (
+              <div className="space-y-5">
+                <h3 className="heading-3 text-[#111111]">What you will master</h3>
+                <Stagger className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
+                  {course.learningObjectives.map((obj) => (
+                    <StaggerItem
+                      key={obj}
+                      className="flex items-start gap-3 border-t border-[#EFEDE9] py-4 text-[15px] leading-relaxed text-[#292929]"
+                    >
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#B5121B]/10 text-[#B5121B]">
+                        <Check className="h-3 w-3" strokeWidth={3} />
+                      </span>
+                      <span>{obj}</span>
+                    </StaggerItem>
+                  ))}
+                </Stagger>
+              </div>
+            )}
+
+            {course.eligibility && (
+              <div className="flex gap-4 rounded-xl border border-[#E7E5E1] bg-[#F7F6F3] p-5 md:p-6">
+                <span className="w-1 shrink-0 rounded-full bg-[#F2B400]" aria-hidden="true" />
+                <div className="space-y-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#111111]">
+                    Who should enrol
+                  </p>
+                  <p className="text-[15px] leading-relaxed text-[#444444]">
+                    {course.eligibility}
+                  </p>
                 </div>
-              )}
-
-              <div className="rounded-xl border border-[#EAEAEA] bg-white p-4 text-xs md:text-sm text-[#444444]">
-                <span className="font-semibold text-[#111111]">Eligibility: </span>
-                {course.eligibility}
               </div>
-            </div>
+            )}
+          </section>
 
-            <div className="lg:col-span-5">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[#EAEAEA] shadow-md">
-                <Image
-                  src="/images/facility-classroom.jpg"
-                  alt="Srikara Academy Practical Training Classroom"
-                  fill
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+          {/* ---------- Curriculum ---------- */}
+          {sortedModules.length > 0 && (
+            <section id="syllabus" className="scroll-mt-36 space-y-8">
+              <SectionHeading
+                index={sectionNumber("syllabus")}
+                eyebrow="Curriculum"
+                title="A clear path from fundamentals to job-ready"
+                description={`${sortedModules.length} modules · ${topicCount} topics · ${course.duration}`}
+                action={
+                  <button
+                    type="button"
+                    onClick={toggleExpandAll}
+                    className="cursor-pointer text-sm font-semibold text-[#B5121B] underline-offset-4 hover:underline"
+                  >
+                    {allExpanded ? "Collapse all" : "Expand all"}
+                  </button>
+                }
+              />
 
-      {/* =====================================================================
-          5. SYLLABUS OVERVIEW (Clean Accordion Container Matching Reference)
-         ===================================================================== */}
-      <section
-        id="syllabus"
-        className="border-t border-[#EAEAEA] bg-white py-14 md:py-16 scroll-mt-28"
-      >
-        <div className="container-page space-y-8">
-          <div className="text-center space-y-2">
-            <h2 className="heading-2 text-[#111111]">
-              Explore Our Industry-Aligned Curriculum
-            </h2>
-            <p className="text-sm text-[#666666]">
-              Step-by-step module breakdown from core fundamentals to capstone implementation.
-            </p>
-          </div>
-
-          <div className="mx-auto max-w-4xl rounded-2xl border border-[#B5121B]/12 bg-[#F8F5F7] p-3 md:p-4">
-            <div className="rounded-xl border border-[#EAEAEA] bg-white p-4 shadow-xs md:p-6">
-              {/* Top Header Row: Course Syllabus + Expand all */}
-              <div className="mb-4 flex items-center justify-between">
-                <span className="text-sm font-medium text-[#555555]">
-                  Course Syllabus
-                </span>
-                <button
-                  type="button"
-                  onClick={toggleExpandAll}
-                  className="text-xs font-semibold text-[#B5121B] hover:underline cursor-pointer"
-                >
-                  {allExpanded ? "Collapse all" : "Expand all"}
-                </button>
-              </div>
-
-              {/* Accordion Module Stack */}
-              <div className="divide-y divide-[#EAEAEA] overflow-hidden rounded-xl border border-[#EAEAEA]">
+              <Stagger as="ol" className="space-y-3">
                 {sortedModules.map((mod, idx) => {
                   const isOpen = expandedModules.includes(idx);
+                  const panelId = `module-panel-${mod.id}`;
                   return (
-                    <div key={mod.id} className="bg-white">
+                    <StaggerItem
+                      key={mod.id}
+                      className={`overflow-hidden rounded-xl border bg-white transition-colors ${
+                        isOpen ? "border-[#B5121B]/35" : "border-[#E7E5E1] hover:border-[#CFCCC6]"
+                      }`}
+                    >
                       <button
                         type="button"
                         onClick={() => toggleModule(idx)}
                         aria-expanded={isOpen}
-                        className={`flex w-full items-center justify-between px-5 py-4 text-left transition-colors cursor-pointer ${
-                          isOpen
-                            ? "bg-gradient-to-r from-[#B5121B] to-[#8F0010] text-white"
-                            : "bg-white text-[#111111] hover:bg-[#FAFAFA]"
-                        }`}
+                        aria-controls={panelId}
+                        className="flex w-full cursor-pointer items-center gap-4 px-4 py-4 text-left md:gap-6 md:px-6 md:py-5"
                       >
-                        <span className="text-sm md:text-[15px] font-semibold">
-                          Module {String(idx + 1).padStart(2, "0")}: {mod.title}
-                        </span>
-                        <ChevronDown
-                          className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
-                            isOpen ? "rotate-180 text-white" : "text-[#555555]"
+                        <span
+                          className={`font-heading w-8 shrink-0 text-xl font-bold tabular-nums md:text-2xl ${
+                            isOpen ? "text-[#B5121B]" : "text-[#C9C6C0]"
                           }`}
-                        />
+                        >
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[15px] font-semibold leading-snug text-[#111111] md:text-base">
+                            {mod.title}
+                          </span>
+                          <span className="mt-0.5 block text-xs text-[#7A7A7A]">
+                            {mod.topics.length} {mod.topics.length === 1 ? "topic" : "topics"}
+                          </span>
+                        </span>
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                            isOpen
+                              ? "border-[#B5121B] bg-[#B5121B] text-white"
+                              : "border-[#E7E5E1] text-[#555555]"
+                          }`}
+                        >
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                          />
+                        </span>
                       </button>
 
-                      {isOpen && (
-                        <ul className="space-y-2.5 bg-white px-5 py-4">
+                      <Collapse open={isOpen} id={panelId}>
+                        <ul
+                          className="grid grid-cols-1 gap-x-8 gap-y-3 border-t border-[#EFEDE9] bg-[#FCFBFA] px-4 py-5 sm:grid-cols-2 md:pl-[5.5rem] md:pr-6"
+                        >
                           {mod.topics.map((topic) => (
                             <li
                               key={topic}
-                              className="flex items-start gap-3 text-xs md:text-sm text-[#292929]"
+                              className="flex items-start gap-3 text-sm leading-relaxed text-[#333333]"
                             >
-                              <PlayCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#B5121B]" />
+                              <span
+                                aria-hidden="true"
+                                className="mt-[7px] h-1.5 w-1.5 shrink-0 rotate-45 bg-[#B5121B]"
+                              />
                               <span>{topic}</span>
                             </li>
                           ))}
                         </ul>
-                      )}
-                    </div>
+                      </Collapse>
+                    </StaggerItem>
                   );
                 })}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+              </Stagger>
 
-      {/* =====================================================================
-          6. TOOLS, PROJECTS & CAREER OPPORTUNITIES
-         ===================================================================== */}
-      <section
-        id="projects-tools"
-        className="py-14 md:py-16 bg-white scroll-mt-28"
-      >
-        <div className="container-page space-y-10">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {/* Tools */}
-            <div className="rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] p-6 space-y-4">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#B5121B]/10 text-[#B5121B]">
-                  <Wrench className="h-4 w-4" />
-                </span>
-                <h3 className="text-base font-bold text-[#111111]">
-                  Tools &amp; Technologies
-                </h3>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {course.tools.map((tool) => (
-                  <span
-                    key={tool}
-                    className="rounded-lg border border-[#E5E5E5] bg-white px-3 py-1.5 text-xs font-medium text-[#292929]"
-                  >
-                    {tool}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Projects */}
-            <div className="rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] p-6 space-y-4">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#B5121B]/10 text-[#B5121B]">
-                  <FolderGit2 className="h-4 w-4" />
-                </span>
-                <h3 className="text-base font-bold text-[#111111]">
-                  Capstone Projects
-                </h3>
-              </div>
-              <ul className="space-y-2">
-                {course.projects.map((proj) => (
-                  <li
-                    key={proj}
-                    className="flex items-start gap-2 text-xs md:text-sm text-[#292929]"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#B5121B]" />
-                    <span>{proj}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Career Opportunities */}
-            <div className="rounded-2xl border border-[#EAEAEA] bg-[#FAFAFA] p-6 space-y-4">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#B5121B]/10 text-[#B5121B]">
-                  <Briefcase className="h-4 w-4" />
-                </span>
-                <h3 className="text-base font-bold text-[#111111]">
-                  Career Opportunities
-                </h3>
-              </div>
-              <ul className="space-y-2">
-                {course.careerOpportunities.map((role) => (
-                  <li
-                    key={role}
-                    className="flex items-start gap-2 text-xs md:text-sm text-[#292929]"
-                  >
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#B5121B]" />
-                    <span>{role}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          7. MID-PAGE DARK CTA BANNER
-         ===================================================================== */}
-      <section className="py-6 bg-white">
-        <div className="container-page">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#141418] via-[#21192D] to-[#141418] px-6 py-10 text-white shadow-xl md:px-12">
-            <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-12">
-              <div className="md:col-span-8 space-y-3">
-                <span className="inline-block rounded-full bg-[#B5121B] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white">
-                  Free Live Demo Available
-                </span>
-                <h2 className="heading-2 text-white">{course.title}</h2>
-                <p className="text-sm text-white/75 max-w-xl">
-                  Experience our practical teaching style in Coimbatore or Live Online before enrolling.
-                </p>
-                <div className="pt-2">
-                  <Link
-                    href={`/book-demo?course=${encodeURIComponent(course.title)}`}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#F2B400] px-5 py-2.5 text-sm font-bold text-[#111111] transition-colors hover:bg-[#eab308]"
-                  >
-                    Book Free Demo
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+              {course.practicalAssignments.length > 0 && (
+                <div className="rounded-xl bg-[#111111] p-5 text-white md:p-6">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#F2B400]">
+                    Practice built into every module
+                  </p>
+                  <Stagger className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+                    {course.practicalAssignments.map((pa) => (
+                      <StaggerItem
+                        key={pa}
+                        className="flex items-start gap-2.5 text-sm leading-relaxed text-white/85"
+                      >
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#F2B400]" />
+                        <span>{pa}</span>
+                      </StaggerItem>
+                    ))}
+                  </Stagger>
                 </div>
-              </div>
-              <div className="hidden md:flex md:col-span-4 justify-end">
-                <div className="relative h-44 w-44 overflow-hidden rounded-2xl border border-white/15 bg-white/5">
-                  <Image
-                    src="/images/hero-student-cutout.png"
-                    alt="Srikara Academy Learner"
-                    fill
-                    sizes="180px"
-                    className="object-cover object-top"
+              )}
+            </section>
+          )}
+
+          {/* ---------- Tools & Projects ---------- */}
+          {hasToolsOrProjects && (
+            <section id="projects-tools" className="scroll-mt-36 space-y-14">
+              {displayTools.length > 0 && (
+                <div className="space-y-8">
+                  <SectionHeading
+                    index={sectionNumber("tools")}
+                    eyebrow="Tools & Technologies"
+                    title="The stack you'll master"
+                    description="Industry-standard software used daily by teams that hire our learners."
                   />
+                  <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    {resolvedTools.map((tool) => {
+                      const Fallback = tool.fallbackIcon;
+                      return (
+                        <StaggerItem
+                          key={tool.label}
+                          className="flex items-center gap-4 rounded-xl border border-[#E7E5E1] bg-white p-4 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-[#CFCCC6] hover:shadow-[0_14px_28px_-18px_rgba(17,17,17,0.3)]"
+                        >
+                          {tool.logos.length > 0 ? (
+                            <span className="flex shrink-0 items-center">
+                              {tool.logos.map((logo, i) => (
+                                <LogoTile
+                                  key={logo.src}
+                                  logo={logo}
+                                  size="lg"
+                                  className={i > 0 ? "-ml-3 ring-2 ring-white" : ""}
+                                />
+                              ))}
+                            </span>
+                          ) : (
+                            Fallback && (
+                              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-[#E7E5E1] bg-[#F7F6F3] text-[#292929]">
+                                <Fallback className="h-5 w-5" strokeWidth={1.75} />
+                              </span>
+                            )
+                          )}
+                          <span className="min-w-0">
+                            <span className="block break-words text-[15px] font-semibold leading-snug text-[#111111]">
+                              {/* allow wrapping after slashes, e.g. "HTML/CSS/JavaScript" */}
+                              {tool.label.replace(/\//g, "/\u200B")}
+                            </span>
+                            <span className="mt-0.5 block text-xs text-[#7A7A7A]">
+                              {tool.category}
+                            </span>
+                          </span>
+                        </StaggerItem>
+                      );
+                    })}
+                  </Stagger>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+              )}
 
-      {/* =====================================================================
-          8. REAL CAREER GAINS & CERTIFICATION (Dark Section)
-         ===================================================================== */}
-      <section className="mt-10 bg-[#121217] py-14 text-white md:py-16">
-        <div className="container-page space-y-14">
-          {/* Testimonials */}
-          <div className="space-y-8">
-            <div className="text-center space-y-2">
-              <h2 className="heading-2 text-white">
-                Real Career Gains Powered by Upskilling
-              </h2>
-            </div>
+              {course.projects.length > 0 && (
+                <div className="space-y-8">
+                  <SectionHeading
+                    index={sectionNumber("projects")}
+                    eyebrow="Capstone Projects"
+                    title="Build work you can show in interviews"
+                  />
+                  <Stagger className={`grid grid-cols-1 gap-4 ${course.projects.length > 1 ? "md:grid-cols-2" : ""}`}>
+                    {course.projects.map((proj, i) => (
+                      <StaggerItem
+                        key={proj}
+                        className="flex flex-col justify-between gap-8 rounded-xl border border-[#E7E5E1] bg-[#F7F6F3] p-6 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-[#CFCCC6]"
+                      >
+                        <div className="flex items-start justify-between gap-4">
+                          <span className="font-mono text-xs font-medium text-[#B5121B]">
+                            PROJECT {String(i + 1).padStart(2, "0")}
+                          </span>
+                          <FolderGit2 className="h-5 w-5 text-[#9A9690]" strokeWidth={1.75} />
+                        </div>
+                        <div className="space-y-3">
+                          <h3 className="text-lg font-semibold leading-snug text-[#111111]">
+                            {proj}
+                          </h3>
+                          <p className="text-xs font-medium text-[#7A7A7A]">
+                            Portfolio project · Reviewed at capstone
+                          </p>
+                        </div>
+                      </StaggerItem>
+                    ))}
+                  </Stagger>
+                </div>
+              )}
+            </section>
+          )}
 
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-              {LEARNER_GAINS.map((t) => (
-                <div
-                  key={t.name}
-                  className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.04] p-6 space-y-5"
+          {/* ---------- Careers ---------- */}
+          <section id="careers" className="scroll-mt-36 space-y-10">
+            <SectionHeading
+              index={sectionNumber("careers")}
+              eyebrow="Career Outcomes"
+              title="Roles this programme prepares you for"
+            />
+
+            {course.careerOpportunities.length > 0 && (
+              <Stagger className="grid grid-cols-1 border-t border-[#E7E5E1] sm:grid-cols-2">
+                {course.careerOpportunities.map((role, i) => (
+                  <StaggerItem
+                    key={role}
+                    className={`flex items-center gap-3 border-b border-[#E7E5E1] py-4 text-[15px] font-semibold text-[#111111] ${
+                      i % 2 === 1 ? "sm:pl-6" : "sm:pr-6"
+                    }`}
+                  >
+                    <Briefcase className="h-4 w-4 shrink-0 text-[#B5121B]" strokeWidth={1.75} />
+                    {role}
+                  </StaggerItem>
+                ))}
+              </Stagger>
+            )}
+
+            <div className="rounded-2xl border border-[#E7E5E1] p-6 md:p-8">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <h3 className="heading-3 text-[#111111]">Career support included</h3>
+                <Link
+                  href="/career-support"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-[#B5121B] hover:underline underline-offset-4"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-0.5 text-[#F2B400]">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <Star key={i} className="h-3.5 w-3.5 fill-[#F2B400]" />
-                      ))}
-                    </div>
-                    <p className="text-xs md:text-sm leading-relaxed text-white/80">
-                      &ldquo;{t.quote}&rdquo;
-                    </p>
-                  </div>
-                  <div className="border-t border-white/10 pt-3">
-                    <p className="text-sm font-semibold text-white">{t.name}</p>
-                    <p className="text-xs text-white/60">{t.role}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Certification */}
-          <div
-            id="certification"
-            className="grid grid-cols-1 items-center gap-10 border-t border-white/10 pt-14 lg:grid-cols-12 scroll-mt-28"
-          >
-            <div className="lg:col-span-6 space-y-5">
-              <h2 className="heading-2 text-white">Certification</h2>
-              <p className="text-sm text-white/75">
-                {course.certificationInfo}
-              </p>
-              <div className="space-y-4">
-                {[
-                  {
-                    icon: FileCheck2,
-                    title: "Industry-Recognized Credential",
-                    desc: "Stand out to recruiters with verified completion of practical modules & capstone projects.",
-                  },
-                  {
-                    icon: ShieldCheck,
-                    title: "LinkedIn & Resume Ready",
-                    desc: "Add your Srikara Academy certification directly to your CV and professional profile.",
-                  },
-                  {
-                    icon: Code2,
-                    title: "Backed by Live Assessments",
-                    desc: "Evaluated on real assignments, coding/accounting labs, and mock interview performance.",
-                  },
-                ].map((item) => {
+                  How it works <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </div>
+              <Stagger className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                {CAREER_SUPPORT.map((item) => {
                   const Icon = item.icon;
                   return (
-                    <div key={item.title} className="flex items-start gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#B5121B]/25 text-[#F2B400]">
-                        <Icon className="h-4 w-4" />
+                    <StaggerItem key={item.title} className="flex items-start gap-4">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#B5121B]/[0.07] text-[#B5121B]">
+                        <Icon className="h-5 w-5" strokeWidth={1.75} />
                       </span>
                       <div>
-                        <h3 className="text-sm font-semibold text-white">
-                          {item.title}
-                        </h3>
-                        <p className="mt-0.5 text-xs text-white/70">
-                          {item.desc}
-                        </p>
+                        <p className="text-[15px] font-semibold text-[#111111]">{item.title}</p>
+                        <p className="mt-1 text-sm leading-relaxed text-[#666666]">{item.desc}</p>
                       </div>
-                    </div>
+                    </StaggerItem>
                   );
                 })}
+              </Stagger>
+            </div>
+          </section>
+        </div>
+
+        {/* ---------- Sticky admissions card (desktop) ---------- */}
+        <aside className="hidden lg:col-span-4 lg:block">
+          <div className="course-aside-sticky sticky space-y-4">
+            <div className="overflow-hidden rounded-2xl border border-[#E7E5E1] bg-white shadow-[0_18px_40px_-24px_rgba(17,17,17,0.3)]">
+              <div className="border-b border-[#EFEDE9] bg-[#111111] px-6 py-5 text-white">
+                <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F2B400]">
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#F2B400]" />
+                  Admissions open
+                </p>
+                <p className="mt-2 font-heading text-lg font-semibold leading-snug">
+                  New weekday &amp; weekend batches
+                </p>
+                <p className="mt-1 text-xs text-white/60">
+                  Gandhipuram, Coimbatore + Live Online
+                </p>
+              </div>
+
+              <dl className="divide-y divide-[#EFEDE9] px-6">
+                {facts.map((f) => (
+                  <div key={f.label} className="flex items-start justify-between gap-4 py-3">
+                    <dt className="text-xs text-[#7A7A7A]">{f.label}</dt>
+                    <dd className="text-right text-[13px] font-semibold text-[#111111]">
+                      {f.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="space-y-2.5 px-6 pb-6 pt-2">
+                <Link
+                  href={demoHref}
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#B5121B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#8F0010]"
+                >
+                  Book Free Demo
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a
+                  href="#course-enquiry"
+                  className="flex w-full items-center justify-center rounded-lg border border-[#D9D6D1] px-5 py-3 text-sm font-semibold text-[#111111] transition-colors hover:border-[#111111]"
+                >
+                  Request Syllabus
+                </a>
+                <a
+                  href={ACADEMY_INFO.phoneHref}
+                  className="flex items-center justify-center gap-2 pt-1 text-xs font-medium text-[#555555] hover:text-[#B5121B]"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  Talk to a counsellor · {ACADEMY_INFO.phoneDisplay}
+                </a>
               </div>
             </div>
 
-            <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-2xl border border-white/15 bg-white p-2 shadow-2xl">
+            <p className="flex items-center gap-2 px-1 text-xs text-[#666666]">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#B5121B]" strokeWidth={1.75} />
+              0% EMI &amp; free career counselling available
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      {/* ===================================================================
+          5. FREE DEMO BAND
+         =================================================================== */}
+      <section className="course-hero relative overflow-hidden bg-[#111111] text-white">
+        <div aria-hidden="true" className="course-hero-grid pointer-events-none absolute inset-0" />
+        <div className="container-page relative grid grid-cols-1 gap-10 py-14 md:py-16 lg:grid-cols-12 lg:items-center">
+          <div className="space-y-5 lg:col-span-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#F2B400]">
+              Free live demo
+            </p>
+            <h2 className="heading-2 text-white">
+              Sit in on a real class before you enrol.
+            </h2>
+            <p className="max-w-lg text-[15px] leading-relaxed text-white/70">
+              Experience our practical teaching style for {course.title}, in
+              Coimbatore or live online.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link
+                href={demoHref}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#F2B400] px-5 py-3 text-sm font-bold text-[#111111] transition-colors hover:bg-[#E0A700]"
+              >
+                Book Free Demo
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <a
+                href={ACADEMY_INFO.phoneHref}
+                className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-white"
+              >
+                <Phone className="h-4 w-4" />
+                Call a counsellor
+              </a>
+            </div>
+          </div>
+
+          <Stagger as="ol" className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-3 lg:col-span-6">
+            {[
+              { t: "Choose your mode", d: "Classroom in Gandhipuram or live online." },
+              { t: "Meet the trainer", d: "See the syllabus taught the way it is in class." },
+              { t: "Get answers", d: "Batch timings, fees and EMI options, clarified." },
+            ].map((step, i) => (
+              <StaggerItem key={step.t} className="bg-[#161618] p-5">
+                <span className="font-mono text-xs text-[#F2B400]">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <p className="mt-3 text-[15px] font-semibold text-white">{step.t}</p>
+                <p className="mt-1 text-sm leading-relaxed text-white/60">{step.d}</p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      {/* ===================================================================
+          6. TESTIMONIALS
+         =================================================================== */}
+      <section className="bg-[#F7F6F3] py-16 md:py-20">
+        <div className="container-page space-y-10">
+          <SectionHeading
+            eyebrow="Learner Stories"
+            title="Real career gains, powered by upskilling"
+          />
+          <Stagger className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {LEARNER_GAINS.map((t) => (
+              <StaggerItem
+                key={t.name}
+                className="flex flex-col justify-between gap-8 rounded-2xl border border-[#E7E5E1] bg-white p-6 md:p-7"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <Quote
+                      aria-hidden="true"
+                      className="h-7 w-7 fill-[#B5121B] text-[#B5121B]"
+                      strokeWidth={0}
+                    />
+                    <span className="flex items-center gap-0.5" aria-label="Rated 5 out of 5">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <Star key={i} className="h-3.5 w-3.5 fill-[#F2B400] text-[#F2B400]" />
+                      ))}
+                    </span>
+                  </div>
+                  <blockquote className="text-[15px] leading-relaxed text-[#292929]">
+                    {t.quote}
+                  </blockquote>
+                </div>
+                <div className="flex items-center gap-3 border-t border-[#EFEDE9] pt-5">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#111111] text-xs font-bold text-[#F2B400]">
+                    {initials(t.name)}
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[#111111]">{t.name}</p>
+                    <p className="text-xs text-[#7A7A7A]">{t.role}</p>
+                  </div>
+                </div>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      {/* ===================================================================
+          7. CERTIFICATION
+         =================================================================== */}
+      <section id="certification" className="scroll-mt-32 bg-white py-16 md:py-24">
+        <div className="container-page grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-6 lg:order-2">
+            <SectionHeading
+              eyebrow="Certification"
+              title="A credential that reflects real work"
+              description={course.certificationInfo}
+            />
+            <Stagger className="mt-8 border-t border-[#E7E5E1]">
+              {CERT_POINTS.map((p) => (
+                <StaggerItem key={p.title} className="flex items-start gap-4 border-b border-[#E7E5E1] py-5">
+                  <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#B5121B]" strokeWidth={1.75} />
+                  <div>
+                    <p className="text-[15px] font-semibold text-[#111111]">{p.title}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-[#666666]">{p.desc}</p>
+                  </div>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
+
+          <div className="lg:col-span-6 lg:order-1">
+            <div className="rounded-2xl bg-[#F7F6F3] p-5 md:p-8">
+              <div className="overflow-hidden rounded-md bg-white shadow-[0_24px_48px_-24px_rgba(17,17,17,0.35)]">
                 <Image
                   src="/images/srikara-certificate.jpg"
                   alt="Srikara Academy Certificate of Achievement"
                   width={1024}
                   height={724}
                   unoptimized
-                  className="block h-auto w-full rounded-xl object-contain"
+                  className="block h-auto w-full object-contain"
                 />
               </div>
             </div>
@@ -673,135 +1045,192 @@ export function CourseDetailTemplate({
         </div>
       </section>
 
-      {/* =====================================================================
-          9. FAQS + COURSE ENQUIRY FORM
-         ===================================================================== */}
-      <section id="faqs" className="py-14 md:py-16 bg-white scroll-mt-28">
-        <div className="container-page grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Left: FAQs */}
-          <div className="lg:col-span-7 space-y-6">
-            <div>
-              <h2 className="heading-2 text-[#111111]">
-                Frequently Asked Questions
-              </h2>
-              <p className="mt-1 text-sm text-[#666666]">
-                Common questions about {course.title}, batch timings, and placement support.
-              </p>
-            </div>
+      {/* ===================================================================
+          8. FAQS + ENQUIRY FORM
+         =================================================================== */}
+      <section id="faqs" className="scroll-mt-32 border-t border-[#E7E5E1] bg-white py-16 md:py-20">
+        <div className="container-page grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="space-y-8 lg:col-span-7">
+            <SectionHeading
+              eyebrow="FAQs"
+              title="Frequently asked questions"
+              description={`Common questions about ${course.title}, batch timings and placement support.`}
+            />
 
-            <div className="space-y-3">
-              {course.faqs.map((faq, idx) => {
-                const isOpen = openFaqIdx === idx;
-                return (
-                  <div
-                    key={faq.question}
-                    className="rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] overflow-hidden"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                      className="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-semibold text-[#111111] cursor-pointer"
-                      aria-expanded={isOpen}
-                    >
-                      <span>{faq.question}</span>
-                      <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-[#B5121B] transition-transform ${
-                          isOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
-                    {isOpen && (
-                      <div className="border-t border-[#EAEAEA] bg-white px-5 py-3.5 text-xs md:text-sm leading-relaxed text-[#555555]">
-                        {faq.answer}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+            {course.faqs.length > 0 && (
+              <Stagger className="border-t border-[#E7E5E1]">
+                {course.faqs.map((faq, idx) => {
+                  const isOpen = openFaqIdx === idx;
+                  const panelId = `faq-panel-${idx}`;
+                  return (
+                    <StaggerItem key={faq.question} className="border-b border-[#E7E5E1]">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                        aria-expanded={isOpen}
+                        aria-controls={panelId}
+                        className="flex w-full cursor-pointer items-start justify-between gap-6 py-5 text-left"
+                      >
+                        <span className="text-base font-semibold leading-snug text-[#111111]">
+                          {faq.question}
+                        </span>
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#D9D6D1] text-[#111111]">
+                          {isOpen ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+                        </span>
+                      </button>
+                      <Collapse open={isOpen} id={panelId}>
+                        <p className="-mt-1 max-w-2xl pb-6 pr-12 text-[15px] leading-relaxed text-[#555555]">
+                          {faq.answer}
+                        </p>
+                      </Collapse>
+                    </StaggerItem>
+                  );
+                })}
+              </Stagger>
+            )}
+
+            <div className="grid grid-cols-1 gap-4 rounded-xl bg-[#F7F6F3] p-5 sm:grid-cols-3">
+              <a href={ACADEMY_INFO.phoneHref} className="group flex items-start gap-3">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#B5121B]" />
+                <span>
+                  <span className="block text-xs text-[#7A7A7A]">Call admissions</span>
+                  <span className="block text-sm font-semibold text-[#111111] group-hover:text-[#B5121B]">
+                    {ACADEMY_INFO.phoneDisplay}
+                  </span>
+                </span>
+              </a>
+              <a href={`mailto:${ACADEMY_INFO.email}`} className="group flex items-start gap-3">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#B5121B]" />
+                <span className="min-w-0">
+                  <span className="block text-xs text-[#7A7A7A]">Email us</span>
+                  <span className="block truncate text-sm font-semibold text-[#111111] group-hover:text-[#B5121B]">
+                    {ACADEMY_INFO.email}
+                  </span>
+                </span>
+              </a>
+              <a
+                href={ACADEMY_INFO.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-start gap-3"
+              >
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B5121B]" />
+                <span>
+                  <span className="block text-xs text-[#7A7A7A]">Visit campus</span>
+                  <span className="block text-sm font-semibold text-[#111111] group-hover:text-[#B5121B]">
+                    Gandhipuram, Coimbatore
+                  </span>
+                </span>
+              </a>
             </div>
           </div>
 
-          {/* Right: Course Enquiry Card */}
-          <div id="course-enquiry" className="lg:col-span-5 scroll-mt-28">
-            <div className="rounded-2xl border border-[#EAEAEA] bg-white p-6 shadow-lg">
-              <div className="mb-4 border-b border-[#F0F0F0] pb-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#B5121B]">
-                  Admissions &amp; Free Demo
-                </p>
-                <h3 className="mt-1 text-lg font-bold text-[#111111]">
-                  Enquire About {course.title}
-                </h3>
+          <div id="course-enquiry" className="scroll-mt-32 lg:col-span-5">
+            <div className="overflow-hidden rounded-2xl border border-[#E7E5E1] bg-white shadow-[0_24px_48px_-28px_rgba(17,17,17,0.35)]">
+              <div aria-hidden="true" className="h-1 bg-[#B5121B]" />
+              <div className="p-6 md:p-7">
+                <div className="mb-5 border-b border-[#EFEDE9] pb-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#B5121B]">
+                    Admissions &amp; free demo
+                  </p>
+                  <h3 className="mt-1.5 text-xl font-bold leading-snug text-[#111111]">
+                    Enquire about {course.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-[#666666]">
+                    Get the detailed syllabus, batch dates and a free demo slot.
+                  </p>
+                </div>
+                <EnquiryForm
+                  type="COURSE_ENQUIRY"
+                  courses={allCoursesForForm}
+                  defaultCourseSlug={course.slug}
+                  defaultCourseTitle={course.title}
+                  submitLabel="Request Syllabus & Demo"
+                  sourcePage={`/courses/${course.slug}`}
+                />
               </div>
-              <EnquiryForm
-                type="COURSE_ENQUIRY"
-                courses={allCoursesForForm}
-                defaultCourseSlug={course.slug}
-                defaultCourseTitle={course.title}
-                submitLabel="Request Syllabus & Demo"
-                sourcePage={`/courses/${course.slug}`}
-              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* =====================================================================
-          10. EXPLORE MORE COURSES
-         ===================================================================== */}
+      {/* ===================================================================
+          9. RELATED COURSES
+         =================================================================== */}
       {relatedCourses.length > 0 && (
-        <section className="border-t border-[#EAEAEA] bg-[#FAFAFA] py-14">
-          <div className="container-page space-y-8">
-            <div className="text-center space-y-1.5">
-              <h2 className="heading-2 text-[#111111]">Explore More Courses</h2>
-              <p className="text-sm text-[#666666]">
-                Continue your learning journey with related career tracks.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {relatedCourses.map((rc) => (
+        <section className="border-t border-[#E7E5E1] bg-[#F7F6F3] py-16 md:py-20">
+          <div className="container-page space-y-10">
+            <SectionHeading
+              eyebrow="Keep Learning"
+              title="Explore related courses"
+              action={
                 <Link
-                  key={rc.id}
-                  href={`/courses/${rc.slug}`}
-                  className="group flex flex-col overflow-hidden rounded-xl border border-[#EAEAEA] bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#B5121B]/40 hover:shadow-md"
+                  href="/courses"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-[#B5121B] underline-offset-4 hover:underline"
                 >
-                  <div className="relative aspect-video w-full overflow-hidden bg-gradient-to-br from-[#1C1C22] via-[#141418] to-[#2B0A0D]">
-                    {rc.image ? (
-                      <Image
-                        src={rc.image}
-                        alt={rc.title}
-                        fill
-                        unoptimized={rc.image.startsWith("http")}
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center px-4 text-center">
-                        <span className="text-xs font-semibold text-white/70 line-clamp-2">
-                          {rc.title}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex flex-1 flex-col justify-between p-4 space-y-3">
-                    <div>
-                      <h3 className="line-clamp-2 text-base font-semibold text-[#111111] group-hover:text-[#B5121B]">
-                        {rc.title}
-                      </h3>
-                      <p className="mt-1 line-clamp-2 text-xs text-[#666666]">
-                        {rc.shortDescription}
-                      </p>
-                    </div>
-                    <div className="flex items-center justify-between border-t border-[#F0F0F0] pt-3 text-xs font-medium text-[#555555]">
-                      <span>{rc.duration}</span>
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#B5121B]">
-                        View Syllabus <ArrowRight className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
-                  </div>
+                  View all courses <ArrowRight className="h-4 w-4" />
                 </Link>
-              ))}
-            </div>
+              }
+            />
+
+            <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {relatedCourses.map((rc) => {
+                const rcLogos = collectStackLogos(effectiveTools(rc), 4);
+                return (
+                  <StaggerItem key={rc.id}>
+                    <Link
+                      href={`/courses/${rc.slug}`}
+                      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E7E5E1] bg-white transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-1 hover:border-[#CFCCC6] hover:shadow-[0_18px_36px_-20px_rgba(17,17,17,0.25)]"
+                    >
+                      <div className="relative aspect-video w-full overflow-hidden bg-[#1A1A1D]">
+                        {rc.image ? (
+                          <Image
+                            src={rc.image}
+                            alt={rc.title}
+                            fill
+                            unoptimized={rc.image.startsWith("http")}
+                            sizes="(max-width: 768px) 100vw, 33vw"
+                            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center px-4 text-center">
+                            <span className="line-clamp-2 text-xs font-semibold text-white/70">
+                              {rc.title}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex flex-1 flex-col gap-4 p-5">
+                        <div className="flex-1">
+                          <h3 className="line-clamp-2 text-lg font-semibold leading-snug text-[#111111] group-hover:text-[#B5121B]">
+                            {rc.title}
+                          </h3>
+                          <p className="mt-1.5 line-clamp-2 text-sm text-[#666666]">
+                            {rc.shortDescription}
+                          </p>
+                        </div>
+                        {rcLogos.length > 0 && (
+                          <span className="flex items-center gap-1.5">
+                            {rcLogos.map((logo) => (
+                              <LogoTile key={logo.src} logo={logo} size="sm" />
+                            ))}
+                          </span>
+                        )}
+                        <div className="flex items-center justify-between border-t border-[#EFEDE9] pt-4 text-xs font-medium text-[#555555]">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Clock className="h-3.5 w-3.5" />
+                            {rc.duration}
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#B5121B]">
+                            View Syllabus <ArrowRight className="h-3.5 w-3.5" />
+                          </span>
+                        </div>
+                      </div>
+                    </Link>
+                  </StaggerItem>
+                );
+              })}
+            </Stagger>
           </div>
         </section>
       )}

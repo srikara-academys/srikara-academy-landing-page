@@ -1,12 +1,12 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, CheckCircle2 } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
-import { Badge } from "@/components/ui/Primitives";
 import { buttonVariants } from "@/components/ui/Button";
 import { CourseCard } from "@/components/shared/CourseCard";
 import { CtaBanner } from "@/components/shared/CtaBanner";
 import type { Course, CourseCategory } from "@/types";
+import { Reveal, Stagger, StaggerItem } from "./course-motion";
+import { ThemedHeroArtefact, ThemedHeroPhoto } from "./CourseHeroBackdrop";
 
 export function CategoryLandingTemplate({
   category,
@@ -19,9 +19,14 @@ export function CategoryLandingTemplate({
 }) {
   return (
     <>
-      {/* Hero */}
-      <section className="bg-[#111111] text-white py-12 md:py-16">
-        <div className="container-page">
+      {/* Hero — course-related photographic backdrop + themed artefact */}
+      <section className="relative overflow-hidden bg-[#111111] py-12 text-white md:py-16 lg:min-h-[520px]">
+        <ThemedHeroPhoto title={category.name} slug={category.slug} />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[3px] bg-[#B5121B]"
+        />
+        <div className="container-page relative z-10">
           <Breadcrumb
             light
             items={[
@@ -31,15 +36,20 @@ export function CategoryLandingTemplate({
             ]}
           />
 
-          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-7 space-y-5">
-              <Badge variant="gold">Course Category</Badge>
-              <h1 className="heading-1 text-white">{category.name}</h1>
-              <p className="text-base md:text-lg text-white/80 leading-relaxed max-w-2xl">
+          <div className="mt-8 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
+            <div className="space-y-5 lg:col-span-7">
+              <Reveal as="p" y={10} className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-[#F2B400]">
+                <span aria-hidden="true" className="signature-slash" />
+                Course Category
+              </Reveal>
+              <Reveal delay={0.06}>
+                <h1 className="heading-1 text-balance text-white">{category.name}</h1>
+              </Reveal>
+              <Reveal as="p" delay={0.12} className="max-w-2xl text-base leading-relaxed text-white/80 md:text-lg">
                 {category.heroSummary}
-              </p>
+              </Reveal>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <Reveal delay={0.18} className="flex flex-wrap items-center gap-3.5 pt-2">
                 <Link
                   href="/book-demo"
                   className={buttonVariants({ variant: "primary", size: "lg" })}
@@ -57,24 +67,12 @@ export function CategoryLandingTemplate({
                   <span>All Course Categories</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-              </div>
+              </Reveal>
             </div>
 
-            {category.image ? (
-              <div className="lg:col-span-5">
-                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/15 shadow-xl">
-                  <Image
-                    src={category.image}
-                    alt={category.name}
-                    fill
-                    priority
-                    unoptimized={category.image.startsWith("http")}
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                    className="object-cover"
-                  />
-                </div>
-              </div>
-            ) : null}
+            <div className="hidden lg:col-span-5 lg:block">
+              <ThemedHeroArtefact title={category.name} slug={category.slug} />
+            </div>
           </div>
         </div>
       </section>
@@ -115,15 +113,13 @@ export function CategoryLandingTemplate({
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <Stagger as="div" className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {courses.map((course) => (
-              <CourseCard
-                key={course.id}
-                course={course}
-                categoryName={category.name}
-              />
+              <StaggerItem as="div" key={course.id}>
+                <CourseCard course={course} categoryName={category.name} />
+              </StaggerItem>
             ))}
-          </div>
+          </Stagger>
         </div>
       </section>
 

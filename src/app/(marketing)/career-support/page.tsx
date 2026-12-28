@@ -11,7 +11,6 @@ import {
   UserCheck,
 } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
-import { Badge } from "@/components/ui/Primitives";
 import { buttonVariants } from "@/components/ui/Button";
 import { CtaBanner } from "@/components/shared/CtaBanner";
 import { buildPageMetadata } from "@/config/seo";
@@ -95,7 +94,10 @@ export default function CareerSupportPage() {
 
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7 space-y-5">
-              <Badge variant="gold">Career Development Support</Badge>
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#F2B400]">
+              <span className="signature-slash" aria-hidden="true" />
+              <span>Career Development Support</span>
+            </div>
               <h1 className="heading-1 text-white">
                 Structured Preparation for Real Career Transitions
               </h1>

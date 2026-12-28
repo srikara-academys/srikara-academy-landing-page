@@ -1,67 +1,54 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Calendar, Clock } from "lucide-react";
-import { Badge } from "@/components/ui/Primitives";
+import { ArrowRight } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import type { BlogPost } from "@/types";
 
+/** Editorial article card: flat, image-led, typographic hierarchy. */
 export function BlogCard({ post }: { post: BlogPost }) {
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white shadow-[0_2px_12px_-2px_rgba(17,17,17,0.05)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_-8px_rgba(17,17,17,0.12)]">
+    <article className="group flex h-full flex-col">
       <Link
         href={`/resources/${post.slug}`}
-        className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-[#1C1C22] via-[#141418] to-[#2B0A0D]"
+        aria-hidden="true"
+        tabIndex={-1}
+        className="relative block aspect-[3/2] w-full overflow-hidden rounded-xl bg-[#1A1A1D]"
       >
         {post.image ? (
           <Image
             src={post.image}
-            alt={post.title}
+            alt=""
             fill
             unoptimized={post.image.startsWith("http")}
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
           />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center px-5 text-center">
-            <span className="text-xs font-semibold text-white/75 line-clamp-2">
-              {post.title}
-            </span>
-          </div>
-        )}
+        ) : null}
       </Link>
 
-      <div className="flex flex-1 flex-col justify-between p-5">
-        <div>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#666666]">
-            <Badge variant="default">{post.category}</Badge>
-            <span className="inline-flex items-center gap-1">
-              <Calendar className="h-3.5 w-3.5" />
-              {formatDate(post.publishedAt)}
-            </span>
-          </div>
+      <div className="flex flex-1 flex-col pt-5">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#B5121B]">
+          {post.category}
+        </p>
+        <h3 className="mt-2 text-xl font-semibold leading-snug text-[#111111] text-balance transition-colors group-hover:text-[#B5121B]">
+          <Link href={`/resources/${post.slug}`}>{post.title}</Link>
+        </h3>
+        <p className="mb-5 mt-2.5 line-clamp-2 text-[15px] leading-relaxed text-[#666666]">
+          {post.excerpt}
+        </p>
 
-          <Link href={`/resources/${post.slug}`}>
-            <h3 className="mt-3 text-lg font-bold text-[#111111] leading-snug group-hover:text-[#B90012] transition-colors">
-              {post.title}
-            </h3>
-          </Link>
-          <p className="mt-2 text-sm text-[#666666] leading-relaxed line-clamp-3">
-            {post.excerpt}
-          </p>
-        </div>
-
-        <div className="mt-5 flex items-center justify-between border-t border-[#E5E5E5]/70 pt-3.5">
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-[#666666]">
-            <Clock className="h-3.5 w-3.5" />
+        <div className="mt-auto flex items-center justify-between border-t border-[#E7E5E1] pt-4">
+          <p className="text-xs text-[#7A7A7A]">
+            <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+            <span aria-hidden="true" className="mx-2">·</span>
             {post.readTime}
-          </span>
-          <Link
-            href={`/resources/${post.slug}`}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#B90012] hover:underline"
+          </p>
+          <span
+            aria-hidden="true"
+            className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E7E5E1] text-[#111111] transition-colors group-hover:border-[#B5121B] group-hover:bg-[#B5121B] group-hover:text-white"
           >
-            <span>Read Article</span>
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </Link>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </span>
         </div>
       </div>
     </article>

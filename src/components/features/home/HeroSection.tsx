@@ -13,7 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Play,
-  Sparkles,
+  MapPin,
   Star,
   Users,
   X,
@@ -147,9 +147,9 @@ export function HeroSection({
               initial={prefersReduced ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.35 }}
-              className="inline-flex items-center gap-2 rounded-full border border-[#B5121B]/20 bg-white px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#B5121B] shadow-2xs"
+              className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#B5121B]"
             >
-              <span className="h-2 w-2 rounded-full bg-[#B5121B]" />
+              <span className="signature-slash" aria-hidden="true" />
               <span>Professional Training &amp; Placement Academy</span>
             </motion.div>
 
@@ -601,8 +601,8 @@ export function HeroSection({
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/30 to-transparent" />
                 <div className="absolute bottom-5 left-6 right-6">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#B5121B] px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
-                    <Sparkles className="h-3 w-3 text-[#F2B400]" />
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#B5121B] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider">
+                    <MapPin className="h-3 w-3 text-[#F2B400]" />
                     Gandhipuram, Coimbatore
                   </span>
                   <h3 className="mt-2 text-xl font-extrabold sm:text-2xl">

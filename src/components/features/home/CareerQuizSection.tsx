@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Compass,
   RotateCcw,
-  Sparkles,
 } from "lucide-react";
 
 type TrackKey = "fullstack" | "analytics" | "accounting" | "marketing";
@@ -206,8 +205,8 @@ export function CareerQuizSection() {
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.3 }}
                   >
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F2B400]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#F2B400]">
-                      <Sparkles className="h-3.5 w-3.5" />
+                    <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#F2B400]">
+                      <span className="signature-slash" aria-hidden="true" />
                       <span>Recommended Track</span>
                     </div>
 
