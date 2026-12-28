@@ -251,7 +251,7 @@ export function AboutContent() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FDF2F2] text-[#B5121B] transition-colors group-hover:bg-[#B5121B] group-hover:text-white group-focus:bg-[#B5121B] group-focus:text-white">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-[#111111]">
+                  <h3 className="mt-4 text-base font-bold text-[#111111] transition-colors duration-300 group-hover:text-[#B5121B]">
                     {val.title}
                   </h3>
                   <p className="mt-1.5 text-xs md:text-sm text-[#666666] leading-relaxed">
@@ -301,7 +301,7 @@ export function AboutContent() {
                       {m.step}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-[#111111]">
+                  <h3 className="mt-4 text-base font-bold text-[#111111] transition-colors duration-300 group-hover:text-[#B5121B]">
                     {m.title}
                   </h3>
                   <p className="mt-1.5 text-xs text-[#666666] leading-relaxed">
@@ -341,14 +341,14 @@ export function AboutContent() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2B400] text-[#111111] transition-transform group-hover:scale-105">
                     <GraduationCap className="h-5 w-5" />
                   </div>
-                  <h3 className="mt-4 text-lg font-bold text-white">
+                  <h3 className="mt-4 text-lg font-bold text-white transition-colors duration-300 group-hover:text-[#F2B400]">
                     {track.domain}
                   </h3>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     {track.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded bg-white/10 px-2 py-0.5 text-[11px] font-medium text-[#F2B400]"
+                        className="rounded bg-white/10 px-2 py-0.5 text-[11px] font-medium text-[#F2B400] transition-colors duration-300 group-hover:bg-[#F2B400]/15"
                       >
                         {tag}
                       </span>
@@ -361,7 +361,7 @@ export function AboutContent() {
               </div>
             ))}
 
-            <div className="flex flex-col justify-between rounded-2xl bg-[#B5121B] p-6 text-white shadow-lg">
+            <div className="group flex flex-col justify-between rounded-2xl border border-transparent bg-[#B5121B] p-6 text-white shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:border-[#F2B400]/60 hover:bg-[#C41620] hover:shadow-xl hover:shadow-black/40">
               <div className="space-y-3">
                 <p className="text-xs font-bold uppercase tracking-wider text-[#F2B400]">
                   Academic Counselling
