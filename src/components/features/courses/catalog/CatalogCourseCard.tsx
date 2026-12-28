@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Clock, Star } from "lucide-react";
 import type { Course } from "@/types";
-import { getCourseRating } from "@/components/features/courses/catalog/catalog-data";
+import { formatLevel, getCourseRating } from "@/components/features/courses/catalog/catalog-data";
 
 interface CatalogCourseCardProps {
   course: Course;
@@ -69,14 +69,14 @@ export function CatalogCourseCard({
           </p>
         </div>
 
-        <div className="mt-4 flex items-center justify-between border-t border-[#F0F0F0] pt-3 text-xs text-[#555555]">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-[#F0F0F0] pt-3 text-xs text-[#555555]">
           <span className="inline-flex items-center gap-1 font-medium">
             <Clock className="h-3.5 w-3.5 text-[#888888]" />
             {course.duration}
           </span>
           <span className="inline-flex items-center gap-1 font-medium">
             <BookOpen className="h-3.5 w-3.5 text-[#888888]" />
-            {course.level === "Beginner to Intermediate" ? "Beginner+" : course.level}
+            {formatLevel(course.level)}
           </span>
         </div>
 

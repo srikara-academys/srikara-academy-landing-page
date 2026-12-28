@@ -7,7 +7,6 @@ import {
   MessageCircle,
   Phone,
   PhoneCall,
-  Sparkles,
   X,
 } from "lucide-react";
 import { ACADEMY_INFO } from "@/config/brand";
@@ -149,7 +148,7 @@ export function ConversionOverlays() {
             }}
             className="flex items-center justify-center gap-1.5 rounded-xl bg-[#B5121B] py-2.5 text-xs font-bold text-white shadow-sm cursor-pointer"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#F2B400]" />
+            <PhoneCall className="h-3.5 w-3.5 text-[#F2B400]" />
             <span>Enquire Now</span>
           </button>
           {WHATSAPP_URL && (
@@ -226,8 +225,8 @@ export function ConversionOverlays() {
                 </div>
               ) : (
                 <>
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#B5121B]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#B5121B]">
-                    <Sparkles className="h-3.5 w-3.5" />
+                  <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#B5121B]">
+                    <span className="signature-slash" aria-hidden="true" />
                     <span>
                       {leadPopupOpen
                         ? "Free Career Counselling + Demo"

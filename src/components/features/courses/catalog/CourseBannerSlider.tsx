@@ -18,74 +18,90 @@ export function CourseBannerSlider() {
     return () => window.clearInterval(timer);
   }, [bannerPaused]);
 
+  const touchX = React.useRef<number | null>(null);
+  const go = (dir: 1 | -1) =>
+    setSlideIdx((prev) => (prev + dir + BANNER_SLIDES.length) % BANNER_SLIDES.length);
+
   return (
     <section
+      onTouchStart={(e) => {
+        touchX.current = e.touches[0].clientX;
+        setBannerPaused(true);
+      }}
+      onTouchEnd={(e) => {
+        if (touchX.current !== null) {
+          const dx = e.changedTouches[0].clientX - touchX.current;
+          if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+        }
+        touchX.current = null;
+        setBannerPaused(false);
+      }}
       aria-label="Featured course banners"
-      className="border-b border-[#EAEAEA] bg-[#FAFAFA] py-4 md:py-6"
+      className="group relative w-full overflow-hidden border-b border-[#EAEAEA] bg-[#F4F3F0]"
       onMouseEnter={() => setBannerPaused(true)}
       onMouseLeave={() => setBannerPaused(false)}
     >
-      <div className="container-page">
-        <div className="relative mx-auto max-w-[1024px] overflow-hidden rounded-2xl border border-[#EAEAEA] bg-white shadow-sm">
-          <div
-            className="flex transition-transform duration-700 ease-in-out"
-            style={{ transform: `translateX(-${slideIdx * 100}%)` }}
+      <div
+        className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{ transform: `translateX(-${slideIdx * 100}%)` }}
+      >
+        {BANNER_SLIDES.map((slide, idx) => (
+          <Link
+            key={slide.id}
+            href={slide.href}
+            aria-hidden={idx !== slideIdx}
+            tabIndex={idx === slideIdx ? 0 : -1}
+            className="relative block aspect-[3/1] w-full shrink-0"
           >
-            {BANNER_SLIDES.map((slide, idx) => (
-              <Link
-                key={slide.id}
-                href={slide.href}
-                className="relative flex aspect-[1024/341] w-full shrink-0 items-center justify-center bg-white"
-              >
-                <Image
-                  src={slide.image}
-                  alt={slide.alt}
-                  width={1024}
-                  height={341}
-                  unoptimized
-                  priority={idx === 0}
-                  className="block h-auto w-full object-contain"
-                />
-              </Link>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            aria-label="Previous banner slide"
-            onClick={() =>
-              setSlideIdx(
-                (prev) => (prev - 1 + BANNER_SLIDES.length) % BANNER_SLIDES.length
-              )
-            }
-            className="absolute left-3 top-1/2 -translate-y-1/2 flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-full border border-[#E0E0E0] bg-white/95 text-[#111111] shadow-md transition-colors hover:bg-white hover:border-[#B5121B] cursor-pointer"
-          >
-            <ChevronLeft className="h-4 w-4 md:h-5 md:w-5" />
-          </button>
-
-          <button
-            type="button"
-            aria-label="Next banner slide"
-            onClick={() => setSlideIdx((prev) => (prev + 1) % BANNER_SLIDES.length)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-full border border-[#E0E0E0] bg-white/95 text-[#111111] shadow-md transition-colors hover:bg-white hover:border-[#B5121B] cursor-pointer"
-          >
-            <ChevronRight className="h-4 w-4 md:h-5 md:w-5" />
-          </button>
-        </div>
-
-        <div className="mt-3 flex items-center justify-center gap-2">
-          {BANNER_SLIDES.map((s, idx) => (
-            <button
-              key={s.id}
-              type="button"
-              aria-label={`Go to slide ${idx + 1}`}
-              onClick={() => setSlideIdx(idx)}
-              className={`h-2 rounded-full transition-all cursor-pointer ${
-                idx === slideIdx ? "w-7 bg-[#B5121B]" : "w-2 bg-[#D4D4D4] hover:bg-[#999999]"
-              }`}
+            <Image
+              src={slide.image}
+              alt={slide.alt}
+              fill
+              priority={idx === 0}
+              sizes="100vw"
+              className="object-cover"
             />
-          ))}
-        </div>
+          </Link>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        aria-label="Previous banner slide"
+        onClick={() =>
+          setSlideIdx(
+            (prev) => (prev - 1 + BANNER_SLIDES.length) % BANNER_SLIDES.length
+          )
+        }
+        className="absolute left-3 top-1/2 hidden -translate-y-1/2 md:flex cursor-pointer items-center justify-center p-2 text-[#111111] transition-[color,opacity,transform] hover:text-[#B5121B] md:left-4 opacity-90 hover:opacity-100"
+      >
+        <ChevronLeft aria-hidden="true" className="absolute h-8 w-8 text-white lg:h-10 lg:w-10" strokeWidth={5} />
+        <ChevronLeft aria-hidden="true" className="relative h-8 w-8 lg:h-10 lg:w-10" strokeWidth={2.25} />
+      </button>
+
+      <button
+        type="button"
+        aria-label="Next banner slide"
+        onClick={() => setSlideIdx((prev) => (prev + 1) % BANNER_SLIDES.length)}
+        className="absolute right-3 top-1/2 hidden -translate-y-1/2 md:flex cursor-pointer items-center justify-center p-2 text-[#111111] transition-[color,opacity,transform] hover:text-[#B5121B] md:right-4 opacity-90 hover:opacity-100"
+      >
+        <ChevronRight aria-hidden="true" className="absolute h-8 w-8 text-white lg:h-10 lg:w-10" strokeWidth={5} />
+        <ChevronRight aria-hidden="true" className="relative h-8 w-8 lg:h-10 lg:w-10" strokeWidth={2.25} />
+      </button>
+
+      <div className="absolute inset-x-0 bottom-2 flex items-center justify-center gap-2 md:bottom-4">
+        {BANNER_SLIDES.map((s, idx) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-label={`Go to slide ${idx + 1}`}
+            aria-current={idx === slideIdx ? "true" : undefined}
+            onClick={() => setSlideIdx(idx)}
+            className={`h-2 cursor-pointer rounded-full shadow-sm transition-all ${
+              idx === slideIdx ? "w-7 bg-[#B5121B]" : "w-2 bg-white/90 hover:bg-white"
+            }`}
+          />
+        ))}
       </div>
     </section>
   );

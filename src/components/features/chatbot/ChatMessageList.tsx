@@ -1,14 +1,21 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  Briefcase,
+  CalendarCheck,
+  ChevronRight,
   Clock,
   ExternalLink,
+  GraduationCap,
   Mail,
   MapPin,
   MessageCircle,
   Phone,
+  PhoneCall,
+  type LucideIcon,
 } from "lucide-react";
 import type { KnowledgeBaseSnapshot } from "@/lib/services/knowledge-base";
 import {
@@ -16,6 +23,29 @@ import {
   type QuickActionKey,
 } from "@/components/features/chatbot/constants";
 import type { MessageItem } from "@/components/features/chatbot/types";
+
+const ACTION_ICONS: Record<QuickActionKey, LucideIcon> = {
+  courses: GraduationCap,
+  demo: CalendarCheck,
+  callback: PhoneCall,
+  enquiry: Mail,
+  placement: Briefcase,
+  contact: MapPin,
+};
+
+function AssistantAvatar() {
+  return (
+    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#E5E5E5] bg-white p-[3px]">
+      <Image
+        src="/brand/srikara-shield.png"
+        alt=""
+        width={24}
+        height={24}
+        className="h-full w-full object-contain"
+      />
+    </span>
+  );
+}
 
 interface ChatMessageListProps {
   messages: MessageItem[];
@@ -37,34 +67,84 @@ export function ChatMessageList({
       {messages.map((msg) => (
         <div
           key={msg.id}
-          className={`flex flex-col ${
-            msg.role === "user" ? "items-end" : "items-start"
-          }`}
+          className={`flex gap-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
         >
+          {msg.role !== "user" && <AssistantAvatar />}
           <div
-            className={`max-w-[88%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-2xs ${
+            className={`flex min-w-0 flex-1 flex-col ${
+              msg.role === "user" ? "items-end" : "items-start"
+            }`}
+          >
+          <div
+            className={`max-w-[92%] whitespace-pre-line px-3.5 py-2.5 text-[12.5px] leading-relaxed ${
               msg.role === "user"
-                ? "rounded-br-sm bg-[#B90012] text-white"
-                : "rounded-bl-sm border border-[#E5E5E5] bg-white text-[#111111]"
+                ? "rounded-2xl rounded-br-md bg-[#111111] text-white"
+                : "rounded-2xl rounded-tl-md border border-[#E8E8E8] bg-white text-[#1F1F1F]"
             }`}
           >
             {msg.text}
           </div>
 
-          {msg.showQuickActions && (
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {QUICK_ACTIONS.map((qa) => (
-                <button
-                  key={qa.key}
-                  type="button"
-                  onClick={() => onQuickAction(qa.key)}
-                  className="rounded-full border border-[#B90012]/30 bg-white px-3 py-1.5 text-[11px] font-bold text-[#B90012] shadow-2xs transition-colors hover:bg-[#B90012] hover:text-white cursor-pointer"
-                >
-                  {qa.label}
-                </button>
-              ))}
-            </div>
-          )}
+          {msg.showQuickActions &&
+            (msg.id === "welcome" ? (
+              // First screen: a clear menu of what the desk can do
+              <nav
+                aria-label="What can we help with?"
+                className="mt-2.5 w-full overflow-hidden rounded-xl border border-[#E8E8E8] bg-white"
+              >
+                <p className="border-b border-[#F0F0F0] px-3.5 py-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[#888888]">
+                  What can we help with?
+                </p>
+                <ul className="divide-y divide-[#F0F0F0]">
+                  {QUICK_ACTIONS.map((qa) => {
+                    const Icon = ACTION_ICONS[qa.key];
+                    const primary = qa.key === "demo";
+                    return (
+                      <li key={qa.key}>
+                        <button
+                          type="button"
+                          onClick={() => onQuickAction(qa.key)}
+                          className="group flex w-full items-center gap-3 px-3.5 py-2 text-left transition-colors hover:bg-[#FAF7F2] focus-visible:bg-[#FAF7F2] focus-visible:outline-none cursor-pointer"
+                        >
+                          <span
+                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                              primary
+                                ? "bg-[#B90012] text-white"
+                                : "bg-[#F5F5F5] text-[#292929] group-hover:bg-[#B90012] group-hover:text-white"
+                            }`}
+                          >
+                            <Icon className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[12.5px] font-semibold text-[#111111]">
+                              {qa.label}
+                            </span>
+                            <span className="block truncate text-[11px] text-[#777777]">
+                              {qa.hint}
+                            </span>
+                          </span>
+                          <ChevronRight className="h-4 w-4 shrink-0 text-[#BBBBBB] transition-transform group-hover:translate-x-0.5 group-hover:text-[#B90012]" />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            ) : (
+              // Later replies: compact follow-up options
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {QUICK_ACTIONS.map((qa) => (
+                  <button
+                    key={qa.key}
+                    type="button"
+                    onClick={() => onQuickAction(qa.key)}
+                    className="rounded-md border border-[#E0E0E0] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#292929] transition-colors hover:border-[#B90012] hover:text-[#B90012] cursor-pointer"
+                  >
+                    {qa.label}
+                  </button>
+                ))}
+              </div>
+            ))}
 
           {msg.courses && msg.courses.length > 0 && (
             <div className="mt-2.5 w-full space-y-2.5">
@@ -90,7 +170,7 @@ export function ChatMessageList({
                     <ul className="mt-1.5 space-y-0.5 text-[10px] text-[#666666]">
                       {course.learningObjectives.slice(0, 2).map((obj) => (
                         <li key={obj} className="flex gap-1.5">
-                          <span className="text-[#B90012]">•</span>
+                          <span aria-hidden="true" className="mt-[6px] h-[2px] w-2 shrink-0 bg-[#B90012]" />
                           <span>{obj}</span>
                         </li>
                       ))}
@@ -188,7 +268,7 @@ export function ChatMessageList({
               <button
                 type="button"
                 onClick={() => onQuickAction(msg.actionHint!)}
-                className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#111111] px-3 py-1 text-[11px] font-bold text-[#F2B400] hover:bg-[#B90012] hover:text-white cursor-pointer"
+                className="mt-2 inline-flex items-center gap-1 rounded-md bg-[#111111] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#B90012] cursor-pointer"
               >
                 <span>
                   {msg.actionHint === "demo"
@@ -202,6 +282,7 @@ export function ChatMessageList({
                 <ArrowRight className="h-3 w-3" />
               </button>
             )}
+          </div>
         </div>
       ))}
     </>

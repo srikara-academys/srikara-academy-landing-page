@@ -7,6 +7,7 @@ import {
   DURATION_OPTIONS,
   LEVEL_OPTIONS,
   MODE_OPTIONS,
+  formatLevel,
 } from "@/components/features/courses/catalog/catalog-data";
 
 function FilterAccordion({
@@ -41,6 +42,8 @@ function FilterAccordion({
 
 interface CourseFilterSidebarProps {
   categories: CourseCategory[];
+  /** Modes that actually narrow the list; the group is hidden when empty. */
+  modeOptions?: TrainingMode[];
   mobileFiltersOpen: boolean;
   activeFilterCount: number;
   selectedCategories: string[];
@@ -56,6 +59,7 @@ interface CourseFilterSidebarProps {
 
 export function CourseFilterSidebar({
   categories,
+  modeOptions,
   mobileFiltersOpen,
   activeFilterCount,
   selectedCategories,
@@ -68,6 +72,11 @@ export function CourseFilterSidebar({
   onToggleDuration,
   onClearAll,
 }: CourseFilterSidebarProps) {
+  const visibleModes = modeOptions
+    ? MODE_OPTIONS.filter(
+        (m) => modeOptions.includes(m.value) || selectedModes.includes(m.value)
+      )
+    : MODE_OPTIONS;
   return (
     <aside
       className={`lg:col-span-3 ${mobileFiltersOpen ? "block" : "hidden lg:block"}`}
@@ -106,8 +115,9 @@ export function CourseFilterSidebar({
           ))}
         </FilterAccordion>
 
+        {visibleModes.length > 0 && (
         <FilterAccordion title="Training Mode">
-          {MODE_OPTIONS.map((mode) => (
+          {visibleModes.map((mode) => (
             <label
               key={mode.value}
               className="flex items-center gap-2.5 text-xs text-[#292929] cursor-pointer"
@@ -122,6 +132,7 @@ export function CourseFilterSidebar({
             </label>
           ))}
         </FilterAccordion>
+        )}
 
         <FilterAccordion title="Level">
           {LEVEL_OPTIONS.map((lvl) => (
@@ -135,7 +146,7 @@ export function CourseFilterSidebar({
                 onChange={() => onToggleLevel(lvl)}
                 className="h-3.5 w-3.5 rounded border-[#CCCCCC] accent-[#B5121B]"
               />
-              <span>{lvl}</span>
+              <span>{formatLevel(lvl)}</span>
             </label>
           ))}
         </FilterAccordion>

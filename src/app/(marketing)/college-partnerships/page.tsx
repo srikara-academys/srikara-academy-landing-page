@@ -9,7 +9,6 @@ import {
   Presentation,
 } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
-import { Badge } from "@/components/ui/Primitives";
 import { EnquiryForm } from "@/components/shared/EnquiryForm";
 import { TrustedPartnersSection } from "@/components/shared/TrustedPartnersSection";
 import { getCourses } from "@/lib/db/academy-db";
@@ -70,10 +69,11 @@ export default async function CollegePartnershipsPage() {
 
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             <div className="lg:col-span-7 space-y-5">
-              <Badge variant="gold" className="text-[#F2B400]">
-                <Handshake className="h-3.5 w-3.5" />
-                Institutional Collaborations
-              </Badge>
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#F2B400]">
+              <span className="signature-slash" aria-hidden="true" />
+              <span><Handshake className="h-3.5 w-3.5" />
+                Institutional Collaborations</span>
+            </div>
               <h1 className="heading-1 text-white">
                 Partner With Srikara Academy for Campus Skill Readiness
               </h1>

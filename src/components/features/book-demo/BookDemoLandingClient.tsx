@@ -12,7 +12,6 @@ import {
   Code2,
   FileCheck2,
   ShieldCheck,
-  Sparkles,
   Star,
   TrendingUp,
 } from "lucide-react";
@@ -70,8 +69,8 @@ export function BookDemoLandingClient({
           <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             {/* Left Content */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-semibold text-[#F2B400]">
-                <Sparkles className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#F2B400]">
+                <span className="signature-slash" aria-hidden="true" />
                 <span>100% Free Live Demo · Coimbatore &amp; Online</span>
               </div>
 

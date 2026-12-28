@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Clock, Flame, Layers, Sparkles } from "lucide-react";
+import { ArrowRight, Clock, Flame, Layers } from "lucide-react";
 import { TiltCard } from "@/components/ui/MotionPrimitives";
 import type { Course, CourseCategory } from "@/types";
 
@@ -338,7 +338,7 @@ export function CourseCategoriesShowcase({
                       {course.title}
                     </p>
                     <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#666666]">
-                      <Sparkles className="h-3 w-3 text-[#F2B400]" />
+                      <Clock className="h-3 w-3 text-[#999999]" />
                       <span>{course.duration}</span>
                     </p>
                   </div>

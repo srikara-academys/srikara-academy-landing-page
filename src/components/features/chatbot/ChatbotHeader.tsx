@@ -11,6 +11,14 @@ interface ChatbotHeaderProps {
   onClose: () => void;
 }
 
+const iconButton =
+  "flex h-7 w-7 items-center justify-center rounded-md text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#F2B400] cursor-pointer";
+
+const LANGS = [
+  { value: "en", short: "EN", label: "English" },
+  { value: "ta", short: "த", label: "Tamil (தமிழ்)" },
+] as const;
+
 export function ChatbotHeader({
   lang,
   onToggleLang,
@@ -19,58 +27,84 @@ export function ChatbotHeader({
   onClose,
 }: ChatbotHeaderProps) {
   return (
-    <header className="flex shrink-0 items-center justify-between gap-2 bg-[#B90012] px-4 py-3 text-white">
-      <div className="flex items-center gap-2.5 min-w-0">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white p-1 shadow-xs">
-          <Image
-            src="/brand/srikara-shield.png"
-            alt="Srikara Academy"
-            width={32}
-            height={32}
-            className="h-full w-full object-contain"
+    <header className="flex shrink-0 items-center justify-between gap-2 border-t-[3px] border-[#B90012] bg-[#111111] py-2.5 pl-3.5 pr-2 text-white">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <div className="relative shrink-0">
+          <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white p-1">
+            <Image
+              src="/brand/srikara-shield.png"
+              alt="Srikara Academy"
+              width={28}
+              height={28}
+              className="h-full w-full object-contain"
+            />
+          </div>
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#111111] bg-[#22C55E]"
           />
         </div>
         <div className="min-w-0">
-          <h2 className="truncate text-sm font-extrabold leading-tight">
-            Srikara AI Assistant
+          <h2 className="truncate text-sm font-bold leading-tight tracking-tight">
+            Srikara Admissions
           </h2>
-          <p className="flex items-center gap-1.5 text-[11px] text-white/90">
-            <span className="h-2 w-2 rounded-full bg-[#4ADE80]" />
-            <span>Online · Admissions Counsellor</span>
+          <p className="mt-0.5 truncate text-[11px] leading-tight text-white/60">
+            Online · Replies instantly
           </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-1 shrink-0">
-        <button
-          type="button"
-          onClick={onToggleLang}
-          title="Switch Language (English / Tamil)"
-          className="rounded-lg bg-white/15 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white hover:bg-white/25 cursor-pointer"
+      <div className="flex shrink-0 items-center gap-0.5">
+        {/* Reply language: compact segmented control */}
+        <div
+          role="group"
+          aria-label="Reply language"
+          className="mr-0.5 inline-flex rounded-md bg-white/[0.08] p-0.5 text-[10.5px]"
         >
-          {lang === "en" ? "தமிழ்" : "EN"}
-        </button>
+          {LANGS.map(({ value, short, label }) => {
+            const active = lang === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={active}
+                title={`Reply in ${label}`}
+                onClick={() => {
+                  if (!active) onToggleLang();
+                }}
+                className={`rounded-[5px] px-1.5 py-0.5 font-semibold min-w-[24px] leading-5 transition-colors cursor-pointer ${
+                  active ? "bg-white text-[#111111]" : "text-white/65 hover:text-white"
+                }`}
+              >
+                {short}
+              </button>
+            );
+          })}
+        </div>
         <button
           type="button"
           aria-label="Reset conversation"
+          title="Start over"
           onClick={onReset}
-          className="rounded-lg p-1.5 text-white/85 hover:bg-white/15 hover:text-white cursor-pointer"
+          className={iconButton}
         >
           <RotateCcw className="h-4 w-4" />
         </button>
         <button
           type="button"
           aria-label="Minimise chat"
+          title="Minimise"
           onClick={onMinimise}
-          className="rounded-lg p-1.5 text-white/85 hover:bg-white/15 hover:text-white cursor-pointer"
+          className={iconButton}
         >
           <Minus className="h-4 w-4" />
         </button>
         <button
           type="button"
           aria-label="Close chat"
+          title="Close"
           onClick={onClose}
-          className="rounded-lg p-1.5 text-white/85 hover:bg-[#8F0010] hover:text-white cursor-pointer"
+          className={iconButton}
         >
           <X className="h-4 w-4" />
         </button>
