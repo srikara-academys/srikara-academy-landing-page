@@ -67,6 +67,11 @@ export const LEVEL_OPTIONS: Course["level"][] = [
   "All Levels",
 ];
 
+/** Single display label per level, shared by course cards, filters and chips. */
+export function formatLevel(level: Course["level"]): string {
+  return level === "Beginner to Intermediate" ? "Beginner–Intermediate" : level;
+}
+
 export const DURATION_OPTIONS: Course["durationGroup"][] = [
   "Short-Term (Under 40 Hrs)",
   "Standard (40–80 Hrs)",

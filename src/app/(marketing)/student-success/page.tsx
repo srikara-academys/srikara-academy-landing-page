@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
-import { Badge } from "@/components/ui/Primitives";
 import { buttonVariants } from "@/components/ui/Button";
 import { StudentSuccessCard } from "@/components/shared/StudentSuccessCard";
 import { TestimonialCarousel } from "@/components/shared/TestimonialCarousel";
@@ -36,9 +35,10 @@ export default async function StudentSuccessPage() {
             ]}
           />
           <div className="max-w-3xl space-y-4">
-            <Badge variant="gold" className="text-[#F2B400]">
-              Verified Learner Outcomes
-            </Badge>
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#F2B400]">
+              <span className="signature-slash" aria-hidden="true" />
+              <span>Verified Learner Outcomes</span>
+            </div>
             <h1 className="heading-1 text-white">
               Student Success Stories
             </h1>

@@ -13,7 +13,7 @@ export function AnnouncementBar({ text }: { text?: string }) {
   return (
     <div className="relative overflow-hidden border-b border-white/10 bg-[#111111] py-1.5 text-xs text-white">
       <div className="container-page flex items-center gap-3">
-        <span className="inline-flex shrink-0 items-center rounded-full bg-[#B5121B] px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+        <span className="inline-flex shrink-0 items-center rounded-sm border-l-2 border-[#F2B400] bg-[#B5121B] py-0.5 pl-2 pr-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
           Admissions Open
         </span>
 

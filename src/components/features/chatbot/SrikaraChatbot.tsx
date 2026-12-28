@@ -5,9 +5,10 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   CheckCircle2,
   MessageSquare,
+  Phone,
   Send,
-  Sparkles,
 } from "lucide-react";
+import { ACADEMY_INFO } from "@/config/brand";
 import type { KnowledgeBaseSnapshot } from "@/lib/services/knowledge-base";
 import { CallbackFlow } from "@/components/features/chatbot/CallbackFlow";
 import { ChatbotHeader } from "@/components/features/chatbot/ChatbotHeader";
@@ -445,19 +446,24 @@ export function SrikaraChatbot() {
             initial={prefersReduced ? false : { scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={prefersReduced ? undefined : { scale: 0.8, opacity: 0 }}
-            whileHover={prefersReduced ? undefined : { scale: 1.06 }}
-            whileTap={prefersReduced ? undefined : { scale: 0.96 }}
+            whileHover={prefersReduced ? undefined : { y: -2 }}
+            whileTap={prefersReduced ? undefined : { scale: 0.97 }}
             onClick={() => {
               setIsOpen(true);
               setIsMinimised(false);
             }}
-            className="fixed bottom-16 right-4 z-[65] flex h-14 w-14 items-center justify-center rounded-full bg-[#B90012] text-white shadow-[0_14px_30px_-6px_rgba(185,0,18,0.55)] ring-4 ring-white transition-colors hover:bg-[#8F0010] lg:bottom-6 lg:right-6 cursor-pointer"
+            className="fixed bottom-16 right-4 z-[65] flex h-14 w-14 items-center justify-center gap-2.5 rounded-full border-t-2 border-[#B90012] bg-[#111111] text-white shadow-[0_12px_28px_-8px_rgba(17,17,17,0.55)] transition-colors hover:bg-[#1E1E1E] lg:bottom-6 lg:right-6 lg:h-12 lg:w-auto lg:rounded-xl lg:pl-3 lg:pr-4 cursor-pointer"
           >
-            <MessageSquare className="h-6 w-6" />
-            <span
-              aria-hidden="true"
-              className="absolute right-0.5 top-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-[#16A34A]"
-            />
+            <span className="relative flex">
+              <MessageSquare className="h-6 w-6 lg:h-5 lg:w-5" />
+              <span
+                aria-hidden="true"
+                className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-[#111111] bg-[#22C55E]"
+              />
+            </span>
+            <span className="hidden text-sm font-semibold lg:inline">
+              Ask Admissions
+            </span>
           </motion.button>
         )}
       </AnimatePresence>
@@ -475,7 +481,7 @@ export function SrikaraChatbot() {
               prefersReduced ? undefined : { opacity: 0, y: 20, scale: 0.96 }
             }
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-2 z-[70] flex flex-col overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white font-sans shadow-[0_24px_64px_-14px_rgba(17,17,17,0.32)] sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[600px] sm:w-[390px]"
+            className="fixed inset-2 z-[70] flex flex-col overflow-hidden rounded-2xl border border-[#E5E5E5] bg-white font-sans shadow-[0_24px_64px_-14px_rgba(17,17,17,0.32)] sm:inset-auto sm:bottom-6 sm:right-6 sm:h-[min(600px,calc(100dvh-3rem))] sm:w-[390px]"
           >
             <ChatbotHeader
               lang={lang}
@@ -487,7 +493,7 @@ export function SrikaraChatbot() {
 
             <div
               ref={scrollRef}
-              className="flex-1 space-y-3.5 overflow-y-auto bg-[#F5F5F5]/75 p-3.5"
+              className="chat-scroll min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-[#F7F6F3] p-3.5"
             >
               <ChatMessageList
                 messages={messages}
@@ -504,9 +510,18 @@ export function SrikaraChatbot() {
               />
 
               {isTyping && (
-                <div className="inline-flex items-center gap-1 rounded-2xl border border-[#E5E5E5] bg-white px-3.5 py-2 text-xs text-[#666666]">
-                  <Sparkles className="h-3.5 w-3.5 animate-pulse text-[#B90012]" />
-                  <span>Thinking...</span>
+                <div
+                  role="status"
+                  aria-label="Assistant is typing"
+                  className="ml-9 inline-flex items-center gap-1 rounded-2xl rounded-tl-md border border-[#E8E8E8] bg-white px-3.5 py-3"
+                >
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className="chat-typing-dot h-1.5 w-1.5 rounded-full bg-[#999999]"
+                      style={{ animationDelay: `${i * 0.16}s` }}
+                    />
+                  ))}
                 </div>
               )}
 
@@ -620,8 +635,9 @@ export function SrikaraChatbot() {
 
             <form
               onSubmit={handleSendChat}
-              className="flex shrink-0 items-center gap-2 border-t border-[#E5E5E5] bg-white p-3"
+              className="relative z-10 shrink-0 border-t border-[#E5E5E5] bg-white px-3 pb-2.5 pt-3 shadow-[0_-8px_16px_-12px_rgba(17,17,17,0.25)]"
             >
+              <div className="flex items-center gap-1 rounded-xl border border-[#E0E0E0] bg-white pl-3.5 pr-1 transition-colors focus-within:border-[#111111]">
               <input
                 type="text"
                 value={input}
@@ -632,16 +648,27 @@ export function SrikaraChatbot() {
                     : "Ask about courses, demos, or admissions..."
                 }
                 aria-label="Message Srikara AI Assistant"
-                className="flex-1 rounded-xl border border-[#E5E5E5] bg-[#F5F5F5] px-3.5 py-2.5 text-xs text-[#111111] placeholder:text-[#666666] focus:border-[#B90012] focus:bg-white focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent py-2.5 text-[12.5px] text-[#111111] placeholder:text-[#8A8A8A] focus:outline-none"
               />
               <button
                 type="submit"
                 aria-label="Send message"
                 disabled={isTyping || !input.trim()}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#B90012] text-white transition-colors hover:bg-[#8F0010] disabled:opacity-50 cursor-pointer"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#B90012] text-white transition-colors hover:bg-[#8F0010] disabled:bg-[#E5E5E5] disabled:text-[#999999] cursor-pointer disabled:cursor-not-allowed"
               >
                 <Send className="h-4 w-4" />
               </button>
+              </div>
+              <p className="mt-2 flex items-center justify-center gap-1.5 text-[10.5px] text-[#888888]">
+                <span>Prefer to talk?</span>
+                <a
+                  href={ACADEMY_INFO.phoneHref}
+                  className="inline-flex items-center gap-1 font-semibold text-[#292929] hover:text-[#B90012]"
+                >
+                  <Phone className="h-3 w-3" />
+                  {ACADEMY_INFO.phoneDisplay}
+                </a>
+              </p>
             </form>
           </motion.section>
         )}

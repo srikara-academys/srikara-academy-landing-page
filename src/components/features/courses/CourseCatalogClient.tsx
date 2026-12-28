@@ -10,6 +10,8 @@ import { CounsellingCallbackStrip } from "@/components/features/courses/catalog/
 import { CourseBannerSlider } from "@/components/features/courses/catalog/CourseBannerSlider";
 import { CourseFilterSidebar } from "@/components/features/courses/catalog/CourseFilterSidebar";
 import {
+  MODE_OPTIONS,
+  formatLevel,
   parseHours,
   type SortOption,
 } from "@/components/features/courses/catalog/catalog-data";
@@ -58,9 +60,11 @@ export function CourseCatalogClient({
       .slice(0, 4);
   }, [courses, selectedTrendingSlug]);
 
-  const newCourses = React.useMemo(() => {
+  // Full "new courses" collection; the section previews the first four and
+  // "View all New courses" filters the explorer down to this list.
+  const allNewCourses = React.useMemo(() => {
     if (sheetNewCourses !== undefined) {
-      return sheetNewCourses.slice(0, 4);
+      return sheetNewCourses;
     }
     const aiOrFeatured = courses.filter(
       (c) =>
@@ -69,8 +73,10 @@ export function CourseCatalogClient({
         c.title.toLowerCase().includes("gen") ||
         c.title.toLowerCase().includes("ux")
     );
-    return (aiOrFeatured.length >= 4 ? aiOrFeatured : courses).slice(0, 4);
+    return aiOrFeatured.length >= 4 ? aiOrFeatured : courses.slice(0, 4);
   }, [courses, sheetNewCourses]);
+
+  const newCourses = React.useMemo(() => allNewCourses.slice(0, 4), [allNewCourses]);
 
   const foundationCourses = React.useMemo(() => {
     if (sheetStarterCourses !== undefined) {
@@ -92,13 +98,15 @@ export function CourseCatalogClient({
   const [selectedDurations, setSelectedDurations] = React.useState<
     Course["durationGroup"][]
   >([]);
+  const [onlyNew, setOnlyNew] = React.useState(false);
   const [sortBy, setSortBy] = React.useState<SortOption>("popular");
   const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
 
   const exploreRef = React.useRef<HTMLElement | null>(null);
 
-  const jumpToExplore = (categorySlug?: string) => {
+  const jumpToExplore = (categorySlug?: string, newOnly = false) => {
     setSelectedCategories(categorySlug ? [categorySlug] : []);
+    setOnlyNew(newOnly);
     exploreRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -117,6 +125,7 @@ export function CourseCatalogClient({
     setSelectedModes([]);
     setSelectedLevels([]);
     setSelectedDurations([]);
+    setOnlyNew(false);
     setSortBy("popular");
   };
 
@@ -125,6 +134,7 @@ export function CourseCatalogClient({
     selectedModes.length +
     selectedLevels.length +
     selectedDurations.length +
+    (onlyNew ? 1 : 0) +
     (search.trim() ? 1 : 0);
 
   const exploreCourses = React.useMemo(
@@ -135,9 +145,21 @@ export function CourseCatalogClient({
     [courses, sheetExploreCourses]
   );
 
+  // Only offer training-mode filters that would actually narrow the list
+  // (e.g. hide it entirely when every course runs in every mode).
+  const modeOptions = React.useMemo(
+    () =>
+      MODE_OPTIONS.map((m) => m.value).filter((mode) => {
+        const count = exploreCourses.filter((c) => c.trainingModes.includes(mode)).length;
+        return count > 0 && count < exploreCourses.length;
+      }),
+    [exploreCourses]
+  );
+
   const filteredCourses = React.useMemo(() => {
     const q = search.trim().toLowerCase();
-    const list = exploreCourses.filter((course) => {
+    const base = onlyNew ? allNewCourses : exploreCourses;
+    const list = base.filter((course) => {
       if (
         selectedCategories.length > 0 &&
         !selectedCategories.includes(course.categorySlug)
@@ -181,6 +203,8 @@ export function CourseCatalogClient({
     );
   }, [
     exploreCourses,
+    allNewCourses,
+    onlyNew,
     search,
     selectedCategories,
     selectedModes,
@@ -281,7 +305,7 @@ export function CourseCatalogClient({
           <div className="flex justify-end">
             <button
               type="button"
-              onClick={() => jumpToExplore()}
+              onClick={() => jumpToExplore(undefined, true)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#111111] bg-white px-4 py-2 text-xs font-semibold text-[#111111] transition-colors hover:bg-[#111111] hover:text-white cursor-pointer"
             >
               {siteContent?.new_courses_cta_label || "View all New courses"}
@@ -385,6 +409,7 @@ export function CourseCatalogClient({
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <CourseFilterSidebar
               categories={categories}
+              modeOptions={modeOptions}
               mobileFiltersOpen={mobileFiltersOpen}
               activeFilterCount={activeFilterCount}
               selectedCategories={selectedCategories}
@@ -401,6 +426,16 @@ export function CourseCatalogClient({
             <div className="lg:col-span-9 space-y-5">
               {activeFilterCount > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
+                  {onlyNew && (
+                    <button
+                      type="button"
+                      onClick={() => setOnlyNew(false)}
+                      className="inline-flex items-center gap-1 rounded-full bg-[#B5121B]/10 px-3 py-1 text-xs font-semibold text-[#B5121B] hover:bg-[#B5121B]/15 cursor-pointer"
+                    >
+                      New courses
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
                   {selectedCategories.map((slug) => {
                     const label =
                       categories.find((c) => c.slug === slug)?.shortName ?? slug;
@@ -423,7 +458,7 @@ export function CourseCatalogClient({
                       onClick={() => toggleItem(setSelectedModes, m)}
                       className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5] px-3 py-1 text-xs font-medium text-[#111111] hover:bg-[#EAEAEA] cursor-pointer"
                     >
-                      {m}
+                      {MODE_OPTIONS.find((o) => o.value === m)?.label ?? m}
                       <X className="h-3 w-3" />
                     </button>
                   ))}
@@ -434,7 +469,7 @@ export function CourseCatalogClient({
                       onClick={() => toggleItem(setSelectedLevels, l)}
                       className="inline-flex items-center gap-1 rounded-full bg-[#F5F5F5] px-3 py-1 text-xs font-medium text-[#111111] hover:bg-[#EAEAEA] cursor-pointer"
                     >
-                      {l}
+                      {formatLevel(l)}
                       <X className="h-3 w-3" />
                     </button>
                   ))}

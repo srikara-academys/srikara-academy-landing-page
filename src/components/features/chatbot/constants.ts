@@ -3,12 +3,12 @@ I'm your virtual admissions assistant. I can help you explore courses, understan
 How can I help you today?`;
 
 export const QUICK_ACTIONS = [
-  { key: "courses", label: "Explore Courses" },
-  { key: "demo", label: "Book a Free Demo" },
-  { key: "callback", label: "Request a Callback" },
-  { key: "enquiry", label: "Send an Enquiry" },
-  { key: "placement", label: "Placement Support" },
-  { key: "contact", label: "Contact Academy" },
+  { key: "courses", label: "Explore Courses", hint: "Find the right programme" },
+  { key: "demo", label: "Book a Free Demo", hint: "Live class, online or on campus" },
+  { key: "callback", label: "Request a Callback", hint: "A counsellor calls you back" },
+  { key: "enquiry", label: "Send an Enquiry", hint: "Fees, batches, duration" },
+  { key: "placement", label: "Placement Support", hint: "Hiring partners & interview prep" },
+  { key: "contact", label: "Contact Academy", hint: "Phone, email & campus address" },
 ] as const;
 
 export type QuickActionKey = (typeof QUICK_ACTIONS)[number]["key"];

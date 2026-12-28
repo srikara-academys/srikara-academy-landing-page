@@ -84,12 +84,6 @@ export default function StudentLoginPage() {
                   {ACADEMY_INFO.phoneDisplay}
                 </a>
               </span>
-              <Link
-                href="/admin/login"
-                className="font-semibold text-[#111111] hover:text-[#B90012] hover:underline"
-              >
-                Staff CMS Login →
-              </Link>
             </div>
           </div>
 
